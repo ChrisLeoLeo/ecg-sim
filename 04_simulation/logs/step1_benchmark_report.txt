@@ -1,0 +1,52 @@
+=== Build Step 1: Adult Male Torso P1-FEM Mesh & Solve Benchmark ===
+Mesh File           : Torso with organs.msh
+Total Nodes         : 1,177,711
+Total Tetrahedra    : 6,815,244
+Heart Wall Tets     : 1,703,047
+Outer Skin Faces    : 36,764
+Outer Skin Nodes    : 18,384
+Torso Span (cm)     : X=41.01, Y=27.06, Z=84.51
+Stiffness K NNZ     : 17,222,963
+Mesh Load Time      : 0.807 s
+K Assembly Time     : 16.148 s
+PyAMG Setup Time    : 9.764 s
+
+Organ Compartments (Tag | Name | Tets | Conductivity S/m):
+   1 | Body             |  1,720,090 | 0.200 S/m
+   2 | LungLeft         |    346,123 | 0.070 S/m
+   3 | LungRight        |    382,529 | 0.070 S/m
+   4 | HeartWall        |  1,703,047 | 0.250 S/m
+   5 | Aorta            |    190,316 | 0.300 S/m
+   6 | SVC              |     41,663 | 0.300 S/m
+   7 | IVC              |     59,374 | 0.300 S/m
+   8 | PA               |    191,453 | 0.300 S/m
+   9 | LSPV             |     29,059 | 0.300 S/m
+  10 | LIPV             |     35,029 | 0.300 S/m
+  11 | RSPV             |     19,629 | 0.300 S/m
+  12 | RIPV             |     11,704 | 0.300 S/m
+  13 | BloodHeartLeft   |    679,009 | 0.650 S/m
+  14 | BloodHeartRight  |    905,372 | 0.650 S/m
+  15 | BloodAorta       |    123,457 | 0.650 S/m
+  16 | BloodSVC         |    100,841 | 0.650 S/m
+  17 | BloodIVC         |    104,811 | 0.650 S/m
+  18 | BloodPA          |    136,783 | 0.650 S/m
+  19 | BloodLSPV        |     11,321 | 0.650 S/m
+  20 | BloodLIPV        |     10,552 | 0.650 S/m
+  21 | BloodRSPV        |      7,266 | 0.650 S/m
+  22 | BloodRIPV        |      5,816 | 0.650 S/m
+
+Per-Electrode Solve Benchmark (10 Mid-Thorax Ring Electrodes, rtol=1e-10):
+  Electrode 01 (node=    119): time=13.5726 s, CG_iters=29, rel_res=4.70e-11
+  Electrode 02 (node=   5145): time=13.3752 s, CG_iters=29, rel_res=4.63e-11
+  Electrode 03 (node=   7281): time=13.4430 s, CG_iters=28, rel_res=8.61e-11
+  Electrode 04 (node=   7972): time=13.2256 s, CG_iters=28, rel_res=8.11e-11
+  Electrode 05 (node=   5024): time=13.2468 s, CG_iters=28, rel_res=8.84e-11
+  Electrode 06 (node=   2753): time=13.7077 s, CG_iters=28, rel_res=9.73e-11
+  Electrode 07 (node=   3176): time=13.4229 s, CG_iters=29, rel_res=4.45e-11
+  Electrode 08 (node=   6362): time=13.5630 s, CG_iters=28, rel_res=9.62e-11
+  Electrode 09 (node=   5571): time=13.5574 s, CG_iters=28, rel_res=9.05e-11
+  Electrode 10 (node=   1077): time=15.0311 s, CG_iters=29, rel_res=4.77e-11
+
+Solve Time Summary  : mean=13.6145 s, min=13.2256 s, max=15.0311 s, total_10=136.1454 s
+CG Iterations       : mean=28.4, min=28, max=29
+Max Rel Residual    : 9.73e-11

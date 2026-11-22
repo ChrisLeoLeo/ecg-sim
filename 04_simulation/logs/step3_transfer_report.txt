@@ -1,0 +1,20 @@
+=== Step 3 Clinical Transfer & 3D Orthogonality Report ===
+Total runtime: 569.15 s
+Ischemia severity check (V3 ST shift at 0.25s): full=0.875 mV, mild(0.25)=0.219 mV, ratio=0.250
+
+Layout A (layout_a_flat_horizontal): kappa_3D=83.13, kappa_2D=1.89, eff_rank=1.691
+  Axis energy shares: X (Left-Right)=76.2%, Y (Anterior-Posterior)=23.2%, Z (Superior-Inferior)=0.6%
+  Fwd held-out R2=0.9790 (NRMSE=0.1376), Inv Strap->8 R2=0.8154
+
+Layout B (layout_b_staggered_5cm): kappa_3D=3.64, kappa_2D=2.35, eff_rank=1.878
+  Axis energy shares: X (Left-Right)=76.9%, Y (Anterior-Posterior)=16.3%, Z (Superior-Inferior)=6.7%
+  Fwd held-out T_fem_8 R2=0.9631 (NRMSE=0.1827, alpha=0.001)
+  Fwd held-out T_dipole_8 R2=0.9437 (NRMSE=0.2256)
+  Inv Strap->8 held-out R2=0.8941 (NRMSE=0.3162, alpha=0.003)
+  Per held-out pathology R2 (T_fem_8): ischemia_posterior=0.9787, pvc_lv_inferior=0.8995, long_qt=0.9824, afib=0.9813, ischemia_anterior@0.25=0.9848
+
+Slip Perturbations (Layout B):
+  - sup_0.5cm: req=0.5 cm, actual_mean=0.78 cm, heldout_R2=0.9630, corr_vs_clean=0.9984, nrmse_vs_clean=0.0656
+  - inf_0.5cm: req=0.5 cm, actual_mean=0.77 cm, heldout_R2=0.9665, corr_vs_clean=0.9980, nrmse_vs_clean=0.0729
+  - sup_1.0cm: req=1.0 cm, actual_mean=1.03 cm, heldout_R2=0.9609, corr_vs_clean=0.9966, nrmse_vs_clean=0.1063
+  - circ_left_1.0cm: req=1.0 cm, actual_mean=0.78 cm, heldout_R2=0.9665, corr_vs_clean=0.9957, nrmse_vs_clean=0.0936

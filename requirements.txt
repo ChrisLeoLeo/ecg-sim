@@ -1,0 +1,13 @@
+# Core dependencies for the 3D P1-FEM chest-strap ECG simulator & PyVista/PyQt5 studio
+# Verified reference environment (Python 3.12.15):
+#   numpy==2.5.5, scipy==1.18.1, pyamg==5.4.1, meshio==5.3.5,
+#   pyvista==0.49.2, pyvistaqt==0.14.1, PyQt5==5.15.11, matplotlib==3.11.2, pytest==9.2.0
+numpy>=2.0
+scipy>=1.14
+pyamg>=5.2
+meshio>=5.3
+pyvista>=0.44
+pyvistaqt>=0.11
+PyQt5>=5.15
+matplotlib>=3.9
+pytest>=8.0

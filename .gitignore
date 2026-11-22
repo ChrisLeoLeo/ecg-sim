@@ -1,0 +1,22 @@
+# Dedicated local Conda environment
+.conda_env/
+
+# Downloaded large 3D meshes, NSTDB records, and solver caches
+04_simulation/meshes/
+*.msh
+*.vtu
+*.vtk
+*.npz
+
+# Local desktop and step export bundles (keep reference doc figures/logs)
+04_simulation/logs/desktop_exports/
+04_simulation/logs/step3_exports/
+
+# Python, test, packaging, and IDE caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.vscode/
+.idea/
