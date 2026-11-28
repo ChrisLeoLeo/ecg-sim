@@ -16,6 +16,7 @@ if str(SIM_ROOT) not in sys.path:
 
 from src.cardiac_tmp_engine import partition_heart_wall
 from src.clinical_transfer import get_or_solve_skin_nodes, read_cached_skin_rtols
+from src.desktop_session import DEFAULT_STRAP_WIDTH_CM, DEFAULT_STRAP_Z_CM
 from src.fem_leadfield import LeadFieldSolver
 from src.mesh_loader import load_bodyparts3d_torso
 
@@ -77,8 +78,18 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description="Pre-solve a grid of outer skin nodes inside a torso Z band into skin_electrode_cache.npz"
     )
-    parser.add_argument("--z-center", type=float, default=115.5, help="Band center Z in cm (default: 115.5)")
-    parser.add_argument("--width", type=float, default=7.0, help="Band height/width in cm (default: 7.0)")
+    parser.add_argument(
+        "--z-center",
+        type=float,
+        default=DEFAULT_STRAP_Z_CM,
+        help=f"Band center Z in cm (default: {DEFAULT_STRAP_Z_CM:.1f})",
+    )
+    parser.add_argument(
+        "--width",
+        type=float,
+        default=DEFAULT_STRAP_WIDTH_CM,
+        help=f"Band height/width in cm (default: {DEFAULT_STRAP_WIDTH_CM:.1f})",
+    )
     parser.add_argument("--spacing-cm", type=float, default=2.5, help="Minimum node spacing in cm (default: 2.5)")
     parser.add_argument("--rtol", type=float, default=1e-6, help="CG solver relative tolerance (default: 1e-6)")
     parser.add_argument(

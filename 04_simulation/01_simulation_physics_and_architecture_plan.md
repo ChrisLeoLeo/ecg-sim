@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Archived Design Document:** This early planning note records initial physics trade-offs and pre-build design ideas. For the current implemented architecture and verified validation results, see [HOW_IT_WORKS.md](HOW_IT_WORKS.md) and [VALIDATION_REPORT.md](VALIDATION_REPORT.md).
+
 # Biophysical Simulation Plan & Accuracy Analysis
 
 **Goal:** Design a physically grounded 3D thorax volume-conductor and multi-region cardiac simulator (`04_simulation/`) to evaluate **multi-electrode chest strap** geometries (horizontal 1-line ring vs. edge-staggered vs. tilted strap), predict exact regional heart-wall reception at each electrode, and quantify the limits of electromagnetic realism.

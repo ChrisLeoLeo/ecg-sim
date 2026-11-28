@@ -1,6 +1,30 @@
 # Wearable Edge-AI ECG Research Repository
 
-**Project Focus:** Designing a physically feasible, comfortable 24/7 wearable ECG system capable of on-device (microcontroller-based) Edge AI for broad arrhythmia and waveform-morphology diagnostics.
+**Project Focus:** Designing a compact, multi-electrode wearable chest-strap ECG system capable of on-device (microcontroller-based) Edge AI for broad arrhythmia and waveform-morphology diagnostics.
+
+---
+
+## Documentation Map (Start Here)
+
+If you are reviewing the simulation and validation pipeline (`04_simulation/`), read these documents in order:
+
+| Document | Audience & Exact Purpose |
+| :--- | :--- |
+| [04_simulation/HOW_IT_WORKS.md](04_simulation/HOW_IT_WORKS.md) | **Plain-English Technical Primer:** Explains the two-half architecture (exact 3D `P1-FEM` volume conductor vs. stylized Eikonal/TMP cardiac source), compares `T_FEM,8`, `T_probes,8`, `T_dipole,8`, and `T_FEM, V1-6`, reports the probes-only vs. probes+beats ablation, and explains why real ECGs cannot feed directly into Helmholtz reciprocity. |
+| [04_simulation/VALIDATION_REPORT.md](04_simulation/VALIDATION_REPORT.md) | **Scientific Validation Report:** Upfront symbol/matrix glossary, 4 validation pillars (analytical spheres, `scikit-fem` cross-check on `4.71M` tets, synthetic physiology, external Bratislava & KIT zero-shot benchmarks + 8-layout exact permutation ranking), per-channel miss analysis, and limitations. |
+| [04_simulation/METRICS_GUIDE.md](04_simulation/METRICS_GUIDE.md) | **Metrics & Strap Design Reference:** Equations and hardware targets for $\kappa_{3D}$, effective rank, $(X,Y,Z)$ shares, live `Probe-FEM R²` vs. export `T_FEM,8` $R^2$, `S_geo` vs. `A_energy`, `Best Clinical Lead Matches`, slip stability, and `nstdb` noise SNR. |
+| [04_simulation/VALIDATION_LOG.md](04_simulation/VALIDATION_LOG.md) | **Chronological Engineering Ledger:** Complete pass/fail test run record, execution times, and raw numerical summaries across Tiers 1–3 and Build Steps 1–4. |
+| [04_simulation/03_locked_simulation_spec.md](04_simulation/03_locked_simulation_spec.md) | **Locked-In Build Specification:** Original design decisions, mesh selection rationale, Step 2 synthetic beat calibration caveats, and 5-step module roadmap. |
+
+---
+
+## Compute Tiers & Transfer Data Policy
+
+- **Three-Tier Compute Split:**
+  1. **Local Laptop (~16 GB RAM) — Smooth Interactive UI:** The PyVista/PyQt5 3D studio (`04_simulation/src/desktop_app.py`) uses `BodyParts3D` (`6.8M` tets) + `.npz` caches so manual electrode placement remains fast locally (default sub-pectoral strap guide: `Z = 114.0 cm`, `Width = 6.0 cm`).
+  2. **Google Compute Engine (GCE) — Heavy Offline & Automated Compute:** Cloud VMs are available for compute-intensive automated testing, larger meshes (e.g., `25M`-tet KIT `Torso.vtu`), multi-torso FEM sweeps, `openCARP`, and ML training (machine-local SSH instructions live in the gitignored `LOCAL_GCP_VM_GUIDE.md`).
+  3. **MCU Edge-AI Target:** Tight SRAM/Flash limits apply only to the deployed wearable model, not offline transfer training or simulation.
+- **BSPM Datasets Allowed for Transfer Training:** External human BSPM cohorts (`Bratislava`, `KIT`, `EDGAR`) are **not** restricted to zero-shot evaluation—they may be used alongside FEM physics for training, Bayesian shrinkage, calibration, and ML clinical-to-strap transfer models (keep patient-disjoint held-out splits when reporting benchmark accuracy).
 
 ---
 
@@ -8,9 +32,9 @@
 
 Wearable ECG design sits at the intersection of three competing constraints:
 
-1. **Diagnostic Capability (Signal Quality & Spatial View):** Clinical morphology (P-waves, QRS duration/notching, ST-segment deviation, QT interval) requires high SNR, visible atrial potentials ($\mu\text{V}$-scale P-waves), and favorable projection onto the cardiac dipole vector.
+1. **Diagnostic Capability (Signal Quality & Spatial View):** Clinical morphology (P-waves, QRS duration/notching, ST-segment deviation, QT interval) requires high SNR, visible atrial potentials ($\mu\text{V}$-scale P-waves), and 3D projection across the cardiac electrical vector.
 2. **Wearability & Comfort (Form Factor & Placement):** Continuous 24/7 hands-free use favors compact footprints, discreet placements (e.g., upper arm, compact chest/clavicle mini-patch, wrist), and dry/textile electrodes—all of which reduce inter-electrode distance ($d$), attenuate cardiac signal amplitude, and increase motion/EMG artifacts.
-3. **Edge AI vs. Physical Footprint (Energy & Compute):** Compensating for weak peripheral signals via deep denoising, P-wave recovery, or multi-class arrhythmia classification locally on an MCU avoids continuous BLE radio streaming, but increases compute/RAM demands and battery volume.
+3. **Edge AI vs. Physical Footprint (Energy & Compute):** Compensating for weak peripheral signals via on-device denoising, P-wave recovery, or multi-class arrhythmia classification avoids continuous BLE radio streaming, but increases compute/RAM demands and battery volume.
 
 ---
 
@@ -18,17 +42,20 @@ Wearable ECG design sits at the intersection of three competing constraints:
 
 | File / Directory | Purpose |
 | :--- | :--- |
+| [AGENTS.md](AGENTS.md) | Concise AI-agent & contributor context: 3-tier compute split (laptop / GCE / MCU) and BSPM transfer data policy. |
 | [00_project_scope_and_constraints.md](00_project_scope_and_constraints.md) | Formal project goals, target acquisition mode, candidate body sites, and diagnostic targets. |
-| [01_electrode_placement_and_physics/01_placement_and_distance_signal_analysis.md](01_electrode_placement_and_physics/01_placement_and_distance_signal_analysis.md) | Biophysical analysis of lead-vector attenuation, inter-electrode distance scaling ($2\text{–}15\text{ cm}$), body-site quantitative comparison, and physical feasibility verdict. |
+| [01_electrode_placement_and_physics/01_placement_and_distance_signal_analysis.md](01_electrode_placement_and_physics/01_placement_and_distance_signal_analysis.md) | Biophysical analysis of lead-vector attenuation, inter-electrode distance scaling ($2\text{–}15\text{ cm}$), body-site comparison, and feasibility verdict. |
 | [01_electrode_placement_and_physics/02_chest_strap_and_multichannel_analysis.md](01_electrode_placement_and_physics/02_chest_strap_and_multichannel_analysis.md) | Multi-channel chest-strap analysis (Frontier X2 benchmark), ML/DL benefits, 1-line vs. thoracic-ring physics, regional heart localization, and simulator blueprint. |
-| [02_datasets_and_pathologies/01_single_channel_ecg_databases.md](02_datasets_and_pathologies/01_single_channel_ecg_databases.md) | Catalog of single-channel, Holter, quality, and synthesized 12-lead ECG datasets with heart disorder coverage and single-lead diagnostic limits. |
+| [02_datasets_and_pathologies/01_single_channel_ecg_databases.md](02_datasets_and_pathologies/01_single_channel_ecg_databases.md) | Catalog of single-channel, Holter, quality, and synthesized 12-lead ECG datasets with pathology coverage and single-lead limits. |
 | `03_edge_ai_and_hardware/` *(planned)* | MCU/AFE benchmarking, TinyML power/memory footprint modeling, and BLE vs. on-device inference energy budgets. |
-| [04_simulation/01_simulation_physics_and_architecture_plan.md](04_simulation/01_simulation_physics_and_architecture_plan.md) | **Simulation Plan & Physics Accuracy Analysis:** EQS field spreading ($\mu, \varepsilon, \sigma$), Cole–Cole skin impedance, 3D heterogeneous torso topology, regional heart-wall attribution, and TMP wave model. |
-| [04_simulation/02_opencarp_and_human_mesh_evaluation.md](04_simulation/02_opencarp_and_human_mesh_evaluation.md) | **openCARP & Human Mesh Evaluation:** Local WSL2/Python capability audit, KIT (`zenodo.8285403`) vs. BodyParts3D (`zenodo.11047831`) meshes, and Workflow Options A/B/C. |
-| [04_simulation/03_locked_simulation_spec.md](04_simulation/03_locked_simulation_spec.md) | **Locked-In Simulation Specification:** Finalized `/grill-me` design decisions, 3-tier validation plan, PyVista desktop UI, clinical 12-lead transfer bridge, and 5-step build roadmap. |
-| [04_simulation/METRICS_GUIDE.md](04_simulation/METRICS_GUIDE.md) | **Metrics Guide:** Detailed equations and strap-design interpretation for $\kappa_{3D}$, effective rank, $(X,Y,Z)$ shares, $R^2$, NRMSE, $S_{\text{geo}}$, $A_{\text{energy}}$, slips, and SNR. |
-| [04_simulation/VALIDATION_LOG.md](04_simulation/VALIDATION_LOG.md) | **Validation & Benchmark Log:** Structured pass/fail record and numerical results across Tiers 1–2 and Steps 3–4 (Tier 3 `openCARP` deferred to Step 5). |
-| [Launch_ECG_Studio.bat](Launch_ECG_Studio.bat) | **One-Click Windows Launcher:** Starts the interactive 3D PyVista/PyQt5 ECG Chest-Strap Studio cleanly without a console window (`pythonw.exe`). |
+| [04_simulation/HOW_IT_WORKS.md](04_simulation/HOW_IT_WORKS.md) | **Technical Primer:** Two-half architecture, transfer matrix definitions, source-covariance ablation, and reciprocity directionality. |
+| [04_simulation/VALIDATION_REPORT.md](04_simulation/VALIDATION_REPORT.md) | **Validation Report:** Glossary, 4 scientific pillars, inline figures, external Bratislava/KIT zero-shot & per-channel analysis, and limitations. |
+| [04_simulation/METRICS_GUIDE.md](04_simulation/METRICS_GUIDE.md) | **Metrics Guide:** Equations and strap-design interpretation for $\kappa_{3D}$, effective rank, $(X,Y,Z)$ shares, $R^2$, NRMSE, $S_{\text{geo}}$, $A_{\text{energy}}$, slips, and SNR. |
+| [04_simulation/VALIDATION_LOG.md](04_simulation/VALIDATION_LOG.md) | **Validation & Benchmark Log:** Chronological pass/fail record and numerical results across Tiers 1–3 and Steps 1–4. |
+| [04_simulation/03_locked_simulation_spec.md](04_simulation/03_locked_simulation_spec.md) | **Locked-In Specification:** Finalized design decisions, calibration caveats, and build roadmap. |
+| [04_simulation/01_simulation_physics_and_architecture_plan.md](04_simulation/01_simulation_physics_and_architecture_plan.md) | *(Archived Early Design Note)* Pre-build EQS field spreading ($\mu, \varepsilon, \sigma$), Cole–Cole skin impedance, and initial planning notes. |
+| [04_simulation/02_opencarp_and_human_mesh_evaluation.md](04_simulation/02_opencarp_and_human_mesh_evaluation.md) | *(Archived Early Design Note)* Pre-build local WSL2/openCARP capability audit and KIT vs. BodyParts3D mesh comparison. |
+| [Launch_ECG_Studio.bat](Launch_ECG_Studio.bat) | **One-Click Windows Launcher:** Starts the interactive 3D PyVista/PyQt5 ECG Chest-Strap Studio without a console window (`pythonw.exe`). |
 | [requirements.txt](requirements.txt) | **Python Dependencies:** Core scientific, sparse FEM, 3D PyVista/PyQt5 GUI, and test requirements. |
 
 ---
@@ -41,11 +68,11 @@ cd 04_simulation
 python -m src.desktop_app
 ```
 
-On Windows with the local environment set up, you can also double-click [Launch_ECG_Studio.bat](Launch_ECG_Studio.bat).
+On Windows with the local environment set up, double-click [Launch_ECG_Studio.bat](Launch_ECG_Studio.bat).
 
 ---
 
 ## Current Research Status
 
-- **Phase 1, Steps 1–4 + Polish Pass (Complete):** Project scoping, database & placement analysis, locked `/grill-me` spec, BodyParts3D torso P1-FEM Lead-Field solver (Tier 1 `4/4 passed`), 3D Eikonal/TMP engine + MIT-BIH `nstdb` noise + cached Virtual 12-Lead sanity check (Tier 2 `4/4 passed`), clinical 12-lead $\leftrightarrow$ chest-strap transfer bridge (`T_fem_8` held-out $R^2 = 0.9631$, `2/2 passed`), and polished interactive native `PyQt5` + `PyVista` + `Matplotlib` 3D simulator (`4/4 passed`, sub-pectoral default `Z = 115.5 cm`, electrode toggles, auto-named export folders + JSON layout reload, `0.0039 s` noise redraw, `Launch_ECG_Studio.bat`, and `scripts/precache_belt.py`).
-- **Next Up:** **Build Step 5 (Deferred Tier 3 Validation)** — Optional final `openCARP` WSL2 cross-check of 1–2 reference beats once hardware layout exploration in the desktop app is complete.
+- **Phase 1 — Simulation & Validation (Complete):** Verified BodyParts3D torso P1-FEM (`Tier 1 4/4`), stylized 3D Eikonal/TMP + `nstdb` noise (`Tier 2 4/4`), clinical transfer bridge (`Step 3 2/2`), interactive `PyQt5` + `PyVista` 3D desktop studio (`Step 4 4/4`), `scikit-fem` stiffness cross-check (`1.74e-16` on `4.71M` tets across 22 organs), and external zero-shot validation across Bratislava (`13` humans), KIT Fine-FEM (`8` pacing sites), KIT Clinical (`39` runs), a `30 probes only` vs. `30 probes + 8 beats` ablation, and an `8`-layout exact permutation ranking ($p \le 0.0046$ two-sided across `40,320` permutations). Start with [04_simulation/HOW_IT_WORKS.md](04_simulation/HOW_IT_WORKS.md) and [04_simulation/VALIDATION_REPORT.md](04_simulation/VALIDATION_REPORT.md).
+- **Next Up:** Finalize candidate strap geometry in the desktop studio and start **Phase 2 (`03_edge_ai_and_hardware/`) PTB-XL Edge-AI ML Pipeline** (benchmarking `T_probes,8` at $\alpha = 10^{-2}$ alongside `T_FEM,8` with slip, tilt, and gain augmentation).

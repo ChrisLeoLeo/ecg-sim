@@ -20,3 +20,7 @@ __pycache__/
 .pytest_cache/
 .vscode/
 .idea/
+
+# Private local machine/cloud notes (never push to public repo)
+LOCAL_GCP_VM_GUIDE.md
+LOCAL_*.md

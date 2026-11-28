@@ -1,0 +1,561 @@
+{
+  "total_audit_time_s": 528.23,
+  "artifacts": {
+    "slices_png": "/home/chris/ecg-sim/04_simulation/logs/tier3_audit/bodyparts3d_conductivity_slices.png",
+    "ablation_png": "/home/chris/ecg-sim/04_simulation/logs/tier3_audit/bodyparts3d_ablation_comparison.png",
+    "json": "/home/chris/ecg-sim/04_simulation/logs/tier3_audit/bodyparts3d_conductivity_audit.json",
+    "markdown": "/home/chris/ecg-sim/04_simulation/logs/tier3_audit/bodyparts3d_conductivity_audit.md"
+  },
+  "component_a_tags_and_cache": {
+    "msh_path": "/home/chris/ecg-sim/04_simulation/meshes/bodyparts3d_torso/msh/Torso with organs.msh",
+    "cache_path": "/home/chris/ecg-sim/04_simulation/meshes/bodyparts3d_torso/msh/Torso with organs.cached_fem.npz",
+    "unit_scale_applied_to_raw_msh": 0.001,
+    "raw_parse_time_s": 11.986,
+    "cache_load_time_s": 0.613,
+    "fresh_force_reload_time_s": 22.553,
+    "cache_parity_exact": true,
+    "raw_degenerate_slivers_removed": 0,
+    "n_nodes": 1177711,
+    "n_tets": 6815244,
+    "n_skin_nodes": 18384,
+    "n_heart_tets": 1703047,
+    "n_active_physical_tags": 22,
+    "all_active_tags_explicitly_matched": true,
+    "total_torso_volume_L": 39.719,
+    "lung_left_volume_L": 1.469,
+    "lung_right_volume_L": 1.654,
+    "heart_wall_volume_cm3": 225.09,
+    "blood_heart_left_cm3": 155.13,
+    "blood_heart_right_cm3": 200.68,
+    "bbox_min_cm": [
+      -20.38,
+      -22.55,
+      79.63
+    ],
+    "bbox_max_cm": [
+      20.63,
+      4.51,
+      164.14
+    ],
+    "heart_centroid_m": [
+      0.029849577111817602,
+      -0.12527780236141464,
+      1.2202931610888597
+    ],
+    "heart_centroid_cm": [
+      2.98,
+      -12.53,
+      122.03
+    ],
+    "regions": [
+      {
+        "tag_id": 1,
+        "region_name": "Body",
+        "raw_tets": 1720090,
+        "post_compaction_tets": 1720090,
+        "raw_volume_cm3": 35681.097,
+        "post_volume_cm3": 35681.097,
+        "torso_volume_pct": 89.834,
+        "sigma_S_per_m": 0.2,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 2,
+        "region_name": "LungLeft",
+        "raw_tets": 346123,
+        "post_compaction_tets": 346123,
+        "raw_volume_cm3": 1469.079,
+        "post_volume_cm3": 1469.079,
+        "torso_volume_pct": 3.6987,
+        "sigma_S_per_m": 0.07,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 3,
+        "region_name": "LungRight",
+        "raw_tets": 382529,
+        "post_compaction_tets": 382529,
+        "raw_volume_cm3": 1653.689,
+        "post_volume_cm3": 1653.689,
+        "torso_volume_pct": 4.1635,
+        "sigma_S_per_m": 0.07,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 4,
+        "region_name": "HeartWall",
+        "raw_tets": 1703047,
+        "post_compaction_tets": 1703047,
+        "raw_volume_cm3": 225.09,
+        "post_volume_cm3": 225.09,
+        "torso_volume_pct": 0.5667,
+        "sigma_S_per_m": 0.25,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": true
+      },
+      {
+        "tag_id": 5,
+        "region_name": "Aorta",
+        "raw_tets": 190316,
+        "post_compaction_tets": 190316,
+        "raw_volume_cm3": 55.746,
+        "post_volume_cm3": 55.746,
+        "torso_volume_pct": 0.1404,
+        "sigma_S_per_m": 0.3,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 6,
+        "region_name": "SVC",
+        "raw_tets": 41663,
+        "post_compaction_tets": 41663,
+        "raw_volume_cm3": 8.615,
+        "post_volume_cm3": 8.615,
+        "torso_volume_pct": 0.0217,
+        "sigma_S_per_m": 0.3,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 7,
+        "region_name": "IVC",
+        "raw_tets": 59374,
+        "post_compaction_tets": 59374,
+        "raw_volume_cm3": 20.13,
+        "post_volume_cm3": 20.13,
+        "torso_volume_pct": 0.0507,
+        "sigma_S_per_m": 0.3,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 8,
+        "region_name": "PA",
+        "raw_tets": 191453,
+        "post_compaction_tets": 191453,
+        "raw_volume_cm3": 20.98,
+        "post_volume_cm3": 20.98,
+        "torso_volume_pct": 0.0528,
+        "sigma_S_per_m": 0.3,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 9,
+        "region_name": "LSPV",
+        "raw_tets": 29059,
+        "post_compaction_tets": 29059,
+        "raw_volume_cm3": 1.889,
+        "post_volume_cm3": 1.889,
+        "torso_volume_pct": 0.0048,
+        "sigma_S_per_m": 0.3,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 10,
+        "region_name": "LIPV",
+        "raw_tets": 35029,
+        "post_compaction_tets": 35029,
+        "raw_volume_cm3": 2.629,
+        "post_volume_cm3": 2.629,
+        "torso_volume_pct": 0.0066,
+        "sigma_S_per_m": 0.3,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 11,
+        "region_name": "RSPV",
+        "raw_tets": 19629,
+        "post_compaction_tets": 19629,
+        "raw_volume_cm3": 1.102,
+        "post_volume_cm3": 1.102,
+        "torso_volume_pct": 0.0028,
+        "sigma_S_per_m": 0.3,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 12,
+        "region_name": "RIPV",
+        "raw_tets": 11704,
+        "post_compaction_tets": 11704,
+        "raw_volume_cm3": 1.091,
+        "post_volume_cm3": 1.091,
+        "torso_volume_pct": 0.0027,
+        "sigma_S_per_m": 0.3,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 13,
+        "region_name": "BloodHeartLeft",
+        "raw_tets": 679009,
+        "post_compaction_tets": 679009,
+        "raw_volume_cm3": 155.131,
+        "post_volume_cm3": 155.131,
+        "torso_volume_pct": 0.3906,
+        "sigma_S_per_m": 0.65,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 14,
+        "region_name": "BloodHeartRight",
+        "raw_tets": 905372,
+        "post_compaction_tets": 905372,
+        "raw_volume_cm3": 200.684,
+        "post_volume_cm3": 200.684,
+        "torso_volume_pct": 0.5053,
+        "sigma_S_per_m": 0.65,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 15,
+        "region_name": "BloodAorta",
+        "raw_tets": 123457,
+        "post_compaction_tets": 123457,
+        "raw_volume_cm3": 81.06,
+        "post_volume_cm3": 81.06,
+        "torso_volume_pct": 0.2041,
+        "sigma_S_per_m": 0.65,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 16,
+        "region_name": "BloodSVC",
+        "raw_tets": 100841,
+        "post_compaction_tets": 100841,
+        "raw_volume_cm3": 20.909,
+        "post_volume_cm3": 20.909,
+        "torso_volume_pct": 0.0526,
+        "sigma_S_per_m": 0.65,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 17,
+        "region_name": "BloodIVC",
+        "raw_tets": 104811,
+        "post_compaction_tets": 104811,
+        "raw_volume_cm3": 61.925,
+        "post_volume_cm3": 61.925,
+        "torso_volume_pct": 0.1559,
+        "sigma_S_per_m": 0.65,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 18,
+        "region_name": "BloodPA",
+        "raw_tets": 136783,
+        "post_compaction_tets": 136783,
+        "raw_volume_cm3": 54.375,
+        "post_volume_cm3": 54.375,
+        "torso_volume_pct": 0.1369,
+        "sigma_S_per_m": 0.65,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 19,
+        "region_name": "BloodLSPV",
+        "raw_tets": 11321,
+        "post_compaction_tets": 11321,
+        "raw_volume_cm3": 1.054,
+        "post_volume_cm3": 1.054,
+        "torso_volume_pct": 0.0027,
+        "sigma_S_per_m": 0.65,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 20,
+        "region_name": "BloodLIPV",
+        "raw_tets": 10552,
+        "post_compaction_tets": 10552,
+        "raw_volume_cm3": 0.915,
+        "post_volume_cm3": 0.915,
+        "torso_volume_pct": 0.0023,
+        "sigma_S_per_m": 0.65,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 21,
+        "region_name": "BloodRSPV",
+        "raw_tets": 7266,
+        "post_compaction_tets": 7266,
+        "raw_volume_cm3": 0.877,
+        "post_volume_cm3": 0.877,
+        "torso_volume_pct": 0.0022,
+        "sigma_S_per_m": 0.65,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      },
+      {
+        "tag_id": 22,
+        "region_name": "BloodRIPV",
+        "raw_tets": 5816,
+        "post_compaction_tets": 5816,
+        "raw_volume_cm3": 0.873,
+        "post_volume_cm3": 0.873,
+        "torso_volume_pct": 0.0022,
+        "sigma_S_per_m": 0.65,
+        "explicit_dict_match": true,
+        "in_heart_tet_mask": false
+      }
+    ]
+  },
+  "component_b_slices": {
+    "slice_time_s": 9.372,
+    "slice_pixel_counts": {
+      "Axial (X-Y @ Heart Z)": {
+        "0.070": 15059,
+        "0.200": 36710,
+        "0.250": 1828,
+        "0.300": 250,
+        "0.650": 4795
+      },
+      "Coronal (X-Z @ Heart Y)": {
+        "0.070": 4098,
+        "0.200": 42920,
+        "0.250": 825,
+        "0.300": 694,
+        "0.650": 2395
+      },
+      "Sagittal (Y-Z @ Heart X)": {
+        "0.070": 2610,
+        "0.200": 54818,
+        "0.250": 911,
+        "0.300": 401,
+        "0.650": 2744
+      }
+    }
+  },
+  "component_c_skfem": {
+    "c1_phantom": {
+      "n_nodes": 3192,
+      "n_tets": 16555,
+      "n_heart_tets": 742,
+      "K_max_abs_diff": 3.469446951953614e-17,
+      "K_rel_frob_diff": 2.0317887422142607e-16,
+      "psi_rel_L2_vs_spsolve": 4.393667880113862e-14,
+      "leadfield_rel_L2_vs_spsolve": 1.2927102265259947e-12,
+      "cg_iters": 21,
+      "elapsed_s": 0.344
+    },
+    "c2_real_heart_crop": {
+      "n_nodes": 816486,
+      "n_tets": 4714802,
+      "n_heart_tets": 1661850,
+      "organs_present": [
+        "Aorta",
+        "BloodAorta",
+        "BloodHeartLeft",
+        "BloodHeartRight",
+        "BloodIVC",
+        "BloodLIPV",
+        "BloodLSPV",
+        "BloodPA",
+        "BloodRIPV",
+        "BloodRSPV",
+        "BloodSVC",
+        "Body",
+        "HeartWall",
+        "IVC",
+        "LIPV",
+        "LSPV",
+        "LungLeft",
+        "LungRight",
+        "PA",
+        "RIPV",
+        "RSPV",
+        "SVC"
+      ],
+      "K_max_abs_diff": 6.938893903907228e-18,
+      "K_rel_frob_diff": 1.7354995722813012e-16,
+      "K_2x_sigma_rel_frob_diff": 1.8488808268470462e-16,
+      "psi_rel_L2_vs_skfem_cg": 1.7270400426878424e-12,
+      "leadfield_rel_L2_vs_skfem_cg": 8.778711885233983e-10,
+      "skfem_cg_rel_residual": 2.0190464756333388e-12,
+      "elapsed_s": 99.931
+    }
+  },
+  "component_d_production": {
+    "matrix_integrity": {
+      "n_nodes": 1177711,
+      "n_tets": 6815244,
+      "K_nnz": 17222963,
+      "ground_node": 16494,
+      "assembly_time_s": 13.359,
+      "amg_setup_time_s": 7.725,
+      "symmetry_rel_frob_err": 2.236031215185393e-17,
+      "min_diag_K": 4.6374315385934396e-05,
+      "mean_diag_K": 0.0022984166999339504,
+      "interior_nodes_checked": 1177698,
+      "max_interior_abs_row_sum": 8.185726402265558e-18,
+      "rel_interior_row_sum_vs_mean_diag": 3.561463159618006e-15,
+      "min_random_unit_energy_xKx": 0.0022946551622321835
+    },
+    "cache_parity_and_reciprocity": {
+      "probe_nodes": {
+        "RA": 6050,
+        "LA": 10849,
+        "V2": 10690,
+        "V5": 12790
+      },
+      "heart_cache_parity_rel_L2": {
+        "RA": 5.993790550759035e-14,
+        "LA": 3.913366579046171e-14,
+        "V2": 9.063703895600774e-14,
+        "V5": 1.3400046121935848e-13
+      },
+      "helmholtz_reciprocity_LA_RA_rel_err": 2.2301008205918923e-12,
+      "helmholtz_reciprocity_V5_V2_rel_err": 4.102225579856591e-13
+    },
+    "ablation": {
+      "Baseline_Heterogeneous": {
+        "assembly_time_s": 13.359,
+        "amg_setup_time_s": 7.725,
+        "solve_times_s": {
+          "RA": 19.848,
+          "LA": 18.994,
+          "V2": 18.908,
+          "V5": 18.928
+        },
+        "cg_iters": {
+          "RA": 29,
+          "LA": 28,
+          "V2": 28,
+          "V5": 28
+        },
+        "total_regime_time_s": 99.777,
+        "Lead_I": {
+          "rms_total": 67.41769795971156,
+          "rms_radial": 47.57363531660202,
+          "rms_tangential": 47.7691869404311,
+          "brody_radial_to_tangential_ratio": 0.9959063229593392
+        },
+        "V5_minus_V2": {
+          "rms_total": 125.20161603172645,
+          "rms_radial": 90.67968444071249,
+          "rms_tangential": 86.32867128995247,
+          "brody_radial_to_tangential_ratio": 1.050400557378513
+        }
+      },
+      "Homogeneous_0.20": {
+        "assembly_time_s": 13.306,
+        "amg_setup_time_s": 7.973,
+        "solve_times_s": {
+          "RA": 17.047,
+          "LA": 16.457,
+          "V2": 15.937,
+          "V5": 17.263
+        },
+        "cg_iters": {
+          "RA": 25,
+          "LA": 24,
+          "V2": 24,
+          "V5": 25
+        },
+        "total_regime_time_s": 89.1,
+        "Lead_I": {
+          "rms_total": 90.19787127772342,
+          "rms_radial": 53.697786764642004,
+          "rms_tangential": 72.47208896955986,
+          "brody_radial_to_tangential_ratio": 0.7409443763542741,
+          "rel_L2_shift_vs_baseline_pct": 52.35310050979195,
+          "rms_change_vs_baseline_pct": 33.78960422473216,
+          "cosine_similarity_vs_baseline": 0.9402378911055655
+        },
+        "V5_minus_V2": {
+          "rms_total": 138.8231872592149,
+          "rms_radial": 80.30874018367147,
+          "rms_tangential": 113.23596412323515,
+          "brody_radial_to_tangential_ratio": 0.7092158467982058,
+          "rel_L2_shift_vs_baseline_pct": 37.165079039473234,
+          "rms_change_vs_baseline_pct": 10.879708792286447,
+          "cosine_similarity_vs_baseline": 0.9430520223059426
+        }
+      },
+      "No_Brody_Blood_0.20": {
+        "assembly_time_s": 13.188,
+        "amg_setup_time_s": 7.961,
+        "solve_times_s": {
+          "RA": 17.619,
+          "LA": 17.703,
+          "V2": 16.863,
+          "V5": 17.745
+        },
+        "cg_iters": {
+          "RA": 26,
+          "LA": 26,
+          "V2": 26,
+          "V5": 26
+        },
+        "total_regime_time_s": 92.229,
+        "Lead_I": {
+          "rms_total": 73.3361215334635,
+          "rms_radial": 41.36358459639177,
+          "rms_tangential": 60.55774591997352,
+          "brody_radial_to_tangential_ratio": 0.6830436630031334,
+          "rel_L2_shift_vs_baseline_pct": 40.53122881661488,
+          "rms_change_vs_baseline_pct": 8.778738747930483,
+          "cosine_similarity_vs_baseline": 0.9280321562190312
+        },
+        "V5_minus_V2": {
+          "rms_total": 126.45694433035818,
+          "rms_radial": 68.63595131835456,
+          "rms_tangential": 106.2095332632423,
+          "brody_radial_to_tangential_ratio": 0.646231550121203,
+          "rel_L2_shift_vs_baseline_pct": 39.31576710488411,
+          "rms_change_vs_baseline_pct": 1.002645443740626,
+          "cosine_similarity_vs_baseline": 0.92353050564304
+        }
+      },
+      "No_Lung_Insulator_0.20": {
+        "assembly_time_s": 13.123,
+        "amg_setup_time_s": 7.908,
+        "solve_times_s": {
+          "RA": 18.45,
+          "LA": 18.644,
+          "V2": 18.733,
+          "V5": 18.581
+        },
+        "cg_iters": {
+          "RA": 27,
+          "LA": 27,
+          "V2": 27,
+          "V5": 27
+        },
+        "total_regime_time_s": 96.572,
+        "Lead_I": {
+          "rms_total": 81.04868860778313,
+          "rms_radial": 57.1049359571005,
+          "rms_tangential": 57.514486995685246,
+          "brody_radial_to_tangential_ratio": 0.9928791673197838,
+          "rel_L2_shift_vs_baseline_pct": 25.42741257594982,
+          "rms_change_vs_baseline_pct": 20.21871268315536,
+          "cosine_similarity_vs_baseline": 0.990111482545558
+        },
+        "V5_minus_V2": {
+          "rms_total": 130.66101651507182,
+          "rms_radial": 93.85336528624474,
+          "rms_tangential": 90.90570422805479,
+          "brody_radial_to_tangential_ratio": 1.0324254796024148,
+          "rel_L2_shift_vs_baseline_pct": 13.429497981229957,
+          "rms_change_vs_baseline_pct": 4.360487233616817,
+          "cosine_similarity_vs_baseline": 0.9922701794812359
+        }
+      }
+    }
+  }
+}

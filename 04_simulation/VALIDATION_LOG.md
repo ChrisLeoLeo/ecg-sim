@@ -1,6 +1,6 @@
 # Simulation Validation & Benchmark Log
 
-Structured verification record across **Tier 1** (analytical FEM solver), **Tier 2** (3D cardiac Eikonal/TMP + virtual 12-lead + NSTDB noise), **Step 3** (clinical 12-lead transfer bridge & slip separation), **Step 4** (native desktop GUI, sparse `HeartLeadOperator`, & responsiveness polish), and **Deferred Tier 3** (`openCARP` WSL2 double-check).
+Structured verification record across **Tier 1** (analytical FEM solver), **Tier 2** (3D cardiac Eikonal/TMP + virtual 12-lead + NSTDB noise), **Step 3** (clinical 12-lead transfer bridge & slip separation), **Step 4** (native desktop GUI, sparse `HeartLeadOperator`, & responsiveness polish), and **Tier 3** (BodyParts3D conductivity/`scikit-fem` stiffness audit + independent KIT fine-FEM & real-human Bratislava/KIT clinical BSPM validation).
 
 ---
 
@@ -12,7 +12,8 @@ Structured verification record across **Tier 1** (analytical FEM solver), **Tier
 | **Tier 2 (Step 2)** | LPS anatomy, 10 heart partitions, 12-lead ECG, pathologies, NSTDB | [test_tier2_12lead.py](tests/test_tier2_12lead.py) | **4/4 PASSED** (`233.40 s`) |
 | **Step 3** | 3D orthogonality, regional heatmaps, `T_fem_8` / `T_dipole_8`, slips | [test_step3_clinical_transfer.py](tests/test_step3_clinical_transfer.py) | **2/2 PASSED** (`572.59 s`) |
 | **Step 4 (Initial + Polish)** | `HeartLeadOperator`, `rtol` cache, PyQt5/PyVista UI, precache, reload | [test_step4_desktop_app.py](tests/test_step4_desktop_app.py) | **4/4 PASSED** (`765.82 s`) |
-| **Tier 3 (Step 5)** | Full `openCARP` WSL2 cross-check on torso geometry | `04_simulation/validation_opencarp_wsl/` | **Deferred** (per roadmap) |
+| **Tier 3A — Physics Audit** | 22-tag Gmsh audit, 2D slices, `scikit-fem` cross-check, Brody/lung ablation | [audit_bodyparts3d_conductivity.py](scripts/audit_bodyparts3d_conductivity.py) | **PASSED** (`528.23 s`) |
+| **Tier 3B — External BSPM** | Bratislava (13 humans, pooled + per-ch), KIT Fine-FEM (8 sites), KIT Clinical (39 runs), probes-only ablation, 8-layout ranking | [validate_tier3_external_bspm.py](scripts/validate_tier3_external_bspm.py) | **PASSED** (`639.95 s`) |
 
 ---
 
@@ -84,6 +85,51 @@ Structured verification record across **Tier 1** (analytical FEM solver), **Tier
 
 ---
 
-## Deferred Tier 3: `openCARP` WSL2 Cross-Check (Step 5)
+## Tier 3A: BodyParts3D Conductivity & Independent `scikit-fem` Audit (GCP `ecg-sim-vm`)
 
-- Intentionally deferred to Step 5 after strap geometry exploration is finalized in the desktop UI.
+Executed via [audit_bodyparts3d_conductivity.py](scripts/audit_bodyparts3d_conductivity.py) (`528.23 s`, exit code `0`) on Ubuntu 24.04 (`n2-standard-8`, `scikit-fem 12.0.2`).
+
+- **Component A — Raw Gmsh 22-Tag & Cache Parity:** All `22` surviving organ regions (`1,177,711` nodes, `6,815,244` tets, `0` slivers removed) match explicitly in `DEFAULT_CONDUCTIVITIES` with exact array parity between fresh `.msh` parsing (`22.553 s`) and `.cached_fem.npz` (`0.613 s`). Anatomically verified volumes: Total Torso `39.719 L`, `LungLeft = 1.469 L` (`0.07 S/m`), `LungRight = 1.654 L` (`0.07 S/m`), `HeartWall = 225.09 cm^3` (`0.25 S/m`), `BloodHeartLeft = 155.13 cm^3` (`0.65 S/m`), `BloodHeartRight = 200.68 cm^3` (`0.65 S/m`); `HeartWall` centroid `[2.98, -12.53, 122.03] cm`.
+- **Component B — Point-in-Tet 2D Slices (`9.372 s`):** Exact barycentric cross-sections (`Axial`, `Coronal`, `Sagittal` through `HeartWall` centroid) verify chamber cavities, septum, great vessels, and bilateral lungs in LPS coordinates.
+- **Component C — Independent `scikit-fem` Cross-Check:**
+  - **C1 (4-Tissue Phantom, `3,192` nodes / `16,555` tets vs. `spsolve`):** Stiffness rel. Frobenius diff `= 2.03e-16`, `Psi` rel. $L_2 = 4.39\times 10^{-14}$, LeadField rel. $L_2 = 1.29\times 10^{-12}$.
+  - **C2 (Real 12 cm Multi-Organ Heart Crop, `816,486` nodes / `4,714,802` tets spanning all `22` organs vs. `skfem` + CG `1e-12`):** Stiffness rel. Frobenius diff **`= 1.74e-16`**, $2\sigma$ scaling check **`= 1.85e-16`**, `Psi` rel. $L_2 =$ **`1.73e-12`**, LeadField rel. $L_2 =$ **`8.78e-10`**.
+- **Component D — Full 6.8M-Tet Integrity, Reciprocity & Brody/Lung Ablation:**
+  - Matrix symmetry error `2.24e-17`; interior zero row-sum across `1,177,698` interior nodes `3.56e-15` (relative to mean diagonal); positive energy (`min x^T K x = 2.2947e-03`); `virtual_12lead_cache.npz` max rel. $L_2$ parity across `RA, LA, V2, V5` = **`1.34e-13`**; Helmholtz reciprocity `2.23e-12` (`LA<->RA`) and `4.10e-13` (`V5<->V2`).
+  - **4-Condition Ablation (`Lead I` / `V5-V2`):**
+    - `Baseline_Heterogeneous`: Brody Rad/Tan = **`0.9959`** / **`1.0504`** (`RMS = 67.42` / `125.20`).
+    - `Homogeneous_0.20`: Brody = `0.7409` / `0.7092` (vector shift `52.35%` / `37.17%`).
+    - `No_Brody_Blood_0.20`: Brody plunges to **`0.6830`** / **`0.6462`** (vector shift `40.53%` / `39.32%`), proving high-$\sigma$ intracardiac blood physics.
+    - `No_Lung_Insulator_0.20`: Brody preserved (`0.9929` / `1.0324`), far-field `Lead I` RMS increases `67.42 -> 81.05` (`25.43%` shift vs. `13.43%` on `V5-V2`), proving lung insulation physics.
+- **Artifacts:** [bodyparts3d_conductivity_audit.md](logs/tier3_audit/bodyparts3d_conductivity_audit.md), [bodyparts3d_conductivity_slices.png](logs/tier3_audit/bodyparts3d_conductivity_slices.png), [bodyparts3d_ablation_comparison.png](logs/tier3_audit/bodyparts3d_ablation_comparison.png).
+
+---
+
+## Tier 3B: External Clinical BSPM, Per-Channel Audit & Probes-Only Ablation
+
+Executed via [validate_tier3_external_bspm.py](scripts/validate_tier3_external_bspm.py) (`639.95 s`, exit code `0`) using **zero external patient tuning** (`T_fem_8`, `T_probes_8`, `T_dipole_8`, and `T_fem_v6` fitted solely on BodyParts3D):
+
+1. **Test 3A — Bratislava 2026 Challenge (`13` Real Human Patients `P001`–`P036`, 128 BSPM + 6 Limb Leads):**
+   - `Layout A (Flat 4)`: Zero-shot `T_fem_8` pooled mean $r =$ **`0.944`** (median `0.961`), unweighted ch median $r =$ **`0.982`** (`IQR 0.064`), $R^2_{\text{raw}} = 0.866$, $R^2_{\text{gain}} =$ **`0.887`** vs. 12-patient `LOPO` $r = 0.947$ / $R^2_{\text{gain}} = 0.895$.
+   - `Sub-Pec 4 (Stag)`: Zero-shot `T_fem_8` pooled mean $r =$ **`0.924`** (`median 0.910`), unweighted ch median $r =$ **`0.981`** (`IQR 0.031`), $R^2_{\text{raw}} = 0.703$, $R^2_{\text{gain}} =$ **`0.850`**.
+   - `Layout B (Stag 4)`: Zero-shot `T_fem_8` pooled mean $r =$ **`0.925`** (`median 0.966`), unweighted ch median $r =$ **`0.977`** (`IQR 0.102`), $R^2_{\text{raw}} = 0.827$, $R^2_{\text{gain}} =$ **`0.855`**.
+   - `Sub-Pec 6 Wrap`: Zero-shot `T_fem_8` pooled mean $r =$ **`0.863`** (`median 0.912`), unweighted ch median $r =$ **`0.964`** (`IQR 0.186`), $R^2_{\text{raw}} = 0.701$, $R^2_{\text{gain}} =$ **`0.752`**.
+   - **Per-Channel `Sub-Pec 4` & `P027 E3-E1` Diagnosis:** `E2-E1` median `0.985` (`IQR 0.014`, min `0.853`), `E4-E1` median `0.988` (`IQR 0.010`, min `0.821`), `E3-E1` median `0.954` (`IQR 0.308`, min `0.009` on `P004`, `0.319` on `P027`). True `E3-E1` RMS strongly predicts channel $r$ across the 13 patients (**Spearman $\rho = 0.786, p = 0.0015$**): all 8 patients with RMS $\ge 0.129\text{ mV}$ achieve $r = 0.933\text{–}0.996$, while low-RMS transition-zone patients (`P004 0.064 mV`, `P027 0.066 mV`, `P036 0.082 mV`, `P020 0.123 mV`) flip polarity and are masked in pooled $r$ by high-variance `E4-E1` (`13.5×`–`22.1×` larger $\text{RMS}^2$).
+2. **Test 3A/3B/3C Source-Covariance Ablation (`30 Probes Only` vs. `30 Probes + 8 Synthetic Beats`):**
+   - **Bratislava (`13` humans):** Geometry-only `T_probes_ui_8` ($\alpha = 10^{-2}$, zero synthetic beats) outperforms `T_fem_8` on **7/8 layouts** in pooled $r$ and **8/8 layouts** in $R^2_{\text{raw}}$ (`+0.028` to `+0.143`) and $R^2_{\text{gain}}$ (`+0.018` to `+0.065`): `Layout A` **`0.959`** ($R^2_{\text{raw}} = 0.908, R^2_{\text{gain}} = 0.918$), `Sub-Pec 4` **`0.933`** (`0.824 / 0.872`), `Layout B` **`0.946`** (`0.855 / 0.896`), `Sub-Pec 6` **`0.885`** (`0.755 / 0.789`) — beating `T_dipole_8` across all 4 core layouts. Lightly regularized `LORO` drops on Bratislava sub-pectoral layouts (`0.888`, `0.775`) under ~20 mm anatomical mismatch.
+   - **KIT Fine-FEM (`8` pacing sites, `6.11 mm` registration):** `T_probes_loro_8` achieves the highest correlation on all 8 layouts (`0.912–0.975`, e.g., `Layout A 0.975 / R^2_gain 0.933`, `Layout B 0.974 / 0.923`), while `T_probes_ui_8` ($\alpha = 10^{-2}$) reaches `0.970 / 0.910` (`Layout A`) and `0.969 / 0.909` (`Layout B`).
+   - **KIT Clinical (`39` runs, `V1..V6`):** Parity within `±0.014` $r$ (`Layout A`: `0.961` full vs. `0.953` probes-only; `Layout B`: `0.945` full vs. `0.956–0.959` probes-only).
+3. **Test 3B — KIT Fine-FEM Simulation (`8` Ventricular Pacing Origins, `163` Electrodes):**
+   - Zero-shot `T_fem_8` outperforms dipole across all 8 layouts: `Layout A` ($r =$ **`0.966`**, $R^2_{\text{raw}} = 0.893$, $R^2_{\text{gain}} =$ **`0.906`** vs. dipole $r = 0.942$), `Layout B` ($r =$ **`0.965`**, $R^2_{\text{raw}} = 0.896$, $R^2_{\text{gain}} =$ **`0.901`** vs. dipole $r = 0.919$), `Sub-Pec 4` ($r =$ **`0.927`**, $R^2_{\text{gain}} = 0.807$), `Sub-Pec 6 Wrap` ($r =$ **`0.929`**, $R^2_{\text{gain}} = 0.751$).
+4. **Test 3C — KIT Clinical Subject 20 (`39` Real Clinical Runs: `7` Pacing Sites + `9` PVCs, `63`-Ch Anterior Patch):**
+   - Zero-shot avg-ref `[V1..V6] -> strap` (`T_fem_v6`): `Layout A` mean $r =$ **`0.961`** (`Pace = 0.956`, **`PVC = 0.976`**, $R^2_{\text{gain}} = 0.894$); `Layout B` mean $r =$ **`0.945`** (`Pace = 0.936`, **`PVC = 0.974`**, $R^2_{\text{gain}} = 0.859$); `Sub-Pec 4` mean $r = 0.829$ (`PVC = 0.891`, `39.66 mm` patch edge offset).
+5. **Test 3D — Expanded 8-Layout Strap Design Ranking Validation (`kappa_3D` & Simulated $R^2$ vs. Real-Human & KIT Inverse Reconstruction):**
+   - Exact vectorized discrete permutation Spearman tests over $n = 8$ layouts ($8! = 40,320$ exact permutations, `Compact 3 (6cm)` $\to$ `Wide 3D 6 (8cm)`):
+     - Simulated `inv R^2` (`0.5518 -> 0.9376`) vs. real-human `Bratislava LOPO inv R^2` (`0.0571 -> 0.8505`): **$\rho = 0.976$** (exact one-sided **$p = 0.00020$**, two-sided **$p = 0.00040$**).
+     - `-kappa_3D` (`4.91e+13 -> 2.83`) vs. independent `KIT Fine-FEM LOSO inv R^2` (`0.3278 -> 0.9215`): **$\rho = 0.952$** (exact one-sided **$p = 0.00057$**, two-sided **$p = 0.00114$**).
+     - `-kappa_3D` vs. real-human `Bratislava LOPO inv R^2`: **$\rho = 0.929$** (exact one-sided **$p = 0.00112$**, two-sided **$p = 0.00223$**).
+     - Simulated `inv R^2` vs. independent `KIT Fine-FEM LOSO inv R^2`: **$\rho = 0.905$** (exact one-sided **$p = 0.00228$**, two-sided **$p = 0.00456$**).
+   - *(All 8 layouts in `Test 3A` & `Test 3B` and all 6 anterior/lateral layouts in `Test 3C` reported in [tier3_external_validation.md](logs/tier3_external/tier3_external_validation.md) and synthesized in [VALIDATION_REPORT.md](VALIDATION_REPORT.md).)*
+- **Artifacts:** [tier3_external_validation.md](logs/tier3_external/tier3_external_validation.md), [tier3_external_validation.json](logs/tier3_external/tier3_external_validation.json), [tier3_bratislava_zeroshot_summary.png](logs/tier3_external/tier3_bratislava_zeroshot_summary.png), [tier3_kit_pacing_and_layout_ranking.png](logs/tier3_external/tier3_kit_pacing_and_layout_ranking.png).
+
+> *Note:* Full dynamic transmembrane `openCARP` WSL2 simulations were intentionally replaced/deferred in favor of independent `scikit-fem` stiffness verification plus external clinical/FEM BSPM validation above.

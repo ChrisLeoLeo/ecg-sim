@@ -51,14 +51,16 @@ from .noise_nstdb import NSTDBNoiseGenerator
 
 
 SIM_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_STRAP_Z_CM: float = 114.0
+DEFAULT_STRAP_WIDTH_CM: float = 6.0
 
 # Target presets in verified BodyParts3D LPS coordinates (meters)
 DEFAULT_LAYOUT_PRESETS: Dict[str, List[Tuple[str, Tuple[float, float, float]]]] = {
     "Sub-Pectoral Staggered 3D Strap (4 pads)": [
-        ("E1", (-0.056, -0.220, 1.169)),
-        ("E2", (-0.012, -0.218, 1.127)),
-        ("E3", (0.064, -0.219, 1.166)),
-        ("E4", (0.148, -0.143, 1.152)),
+        ("E1", (-0.058, -0.219, 1.163)),
+        ("E2", (-0.013, -0.218, 1.120)),
+        ("E3", (0.065, -0.217, 1.160)),
+        ("E4", (0.130, -0.179, 1.141)),
     ],
     "Staggered 5 cm Mid-Chest (Layout B — 4 pads)": [
         ("E1", (-0.060, -0.215, 1.220)),
@@ -670,7 +672,7 @@ class SimulationSession:
         )
 
         z_cm_val = float(strap_z_cm) if strap_z_cm is not None else float(coords_m[:, 2].mean() * 100.0)
-        w_cm_val = float(strap_width_cm) if strap_width_cm is not None else 7.0
+        w_cm_val = float(strap_width_cm) if strap_width_cm is not None else DEFAULT_STRAP_WIDTH_CM
         if auto_subfolder:
             sub_name = build_export_folder_name(
                 z_center_cm=z_cm_val,
@@ -826,8 +828,8 @@ def load_exported_layout_metadata(
                     active=bool(entry.get("active", True)),
                 )
             )
-        strap_z_cm = float(ui.get("strap_z_cm", 115.5))
-        strap_width_cm = float(ui.get("strap_width_cm", 7.0))
+        strap_z_cm = float(ui.get("strap_z_cm", DEFAULT_STRAP_Z_CM))
+        strap_width_cm = float(ui.get("strap_width_cm", DEFAULT_STRAP_WIDTH_CM))
         ref_elec = ui.get("ref_electrode")
     else:
         names = [str(n) for n in meta["electrode_names"]]
@@ -848,7 +850,7 @@ def load_exported_layout_metadata(
         coords = np.vstack([p.coord_m for p in placements])
         strap_z_cm = round(float(coords[:, 2].mean() * 100.0), 1)
         span_cm = float((coords[:, 2].max() - coords[:, 2].min()) * 100.0)
-        strap_width_cm = round(max(7.0, span_cm + 2.0), 1)
+        strap_width_cm = round(max(DEFAULT_STRAP_WIDTH_CM, span_cm + 2.0), 1)
         ref_elec = None
         ch_names = meta.get("orthogonality", {}).get("channel_names", [])
         if meta.get("referencing_mode") == "shared_ref" and ch_names and "-" in str(ch_names[0]):

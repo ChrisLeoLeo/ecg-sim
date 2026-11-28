@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Archived Design Document:** This early feasibility evaluation compares `openCARP` and public meshes prior to implementation. For the current implemented architecture and verified validation results, see [HOW_IT_WORKS.md](HOW_IT_WORKS.md) and [VALIDATION_REPORT.md](VALIDATION_REPORT.md).
+
 # Evaluation: Using openCARP & Open-Source Adult Male Torso–Heart Meshes
 
 **Goal:** Evaluate whether we can use **openCARP** and **existing open-source adult male torso–heart meshes** instead of building idealized geometry from scratch, verify what this machine supports, and detail exact implementation options.

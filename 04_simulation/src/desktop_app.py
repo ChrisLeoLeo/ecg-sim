@@ -46,6 +46,8 @@ from .cardiac_tmp_engine import HEART_REGION_NAMES, SUPPORTED_PATHOLOGIES
 from .clinical_transfer import ANATOMICAL_AXIS_LABELS
 from .desktop_session import (
     DEFAULT_LAYOUT_PRESETS,
+    DEFAULT_STRAP_WIDTH_CM,
+    DEFAULT_STRAP_Z_CM,
     ElectrodePlacement,
     LiveEvalSnapshot,
     PRESET_KEY_MAP,
@@ -58,8 +60,7 @@ from .desktop_session import (
 
 
 MAX_ELECTRODES = 8
-DEFAULT_Z_CENTER_CM = 115.5
-DEFAULT_STRAP_WIDTH_CM = 7.0
+DEFAULT_Z_CENTER_CM = DEFAULT_STRAP_Z_CM
 RTOL_CHOICES: Tuple[Tuple[str, float], ...] = (
     ("1e-6 (Fast Live)", 1e-6),
     ("1e-4 (Ultra-Fast Click)", 1e-4),
@@ -395,7 +396,7 @@ class ECGStrapDesktopApp(QMainWindow):
         grid.addWidget(self.slider_z_cm, 0, 1)
         grid.addWidget(self.spin_z_cm, 0, 2)
 
-        # Strap width (3.0 .. 15.0 cm, default 7.0 cm)
+        # Strap width (3.0 .. 15.0 cm, default 6.0 cm)
         grid.addWidget(QLabel("Width (cm):"), 1, 0)
         self.slider_width_cm = QSlider(Qt.Horizontal)
         self.slider_width_cm.setRange(30, 150)

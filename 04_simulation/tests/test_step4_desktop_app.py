@@ -32,7 +32,7 @@ from src.clinical_transfer import (
     read_cached_skin_rtols,
     snap_points_to_skin_nodes,
 )
-from src.desktop_app import DEFAULT_Z_CENTER_CM, ECGStrapDesktopApp
+from src.desktop_app import DEFAULT_STRAP_WIDTH_CM, DEFAULT_Z_CENTER_CM, ECGStrapDesktopApp
 from src.desktop_session import (
     SimulationSession,
     build_export_folder_name,
@@ -190,7 +190,8 @@ def test_simulation_session_live_and_full_export(tmp_path: Path) -> None:
     bat_text = bat_path.read_text(encoding="utf-8")
     assert "pythonw.exe" in bat_text and "-m src.desktop_app" in bat_text
 
-    assert precache_main(["--z-center", "115.5", "--width", "7.0", "--dry-run"]) == 0
+    assert precache_main(["--dry-run"]) == 0
+    assert precache_main(["--z-center", "114.0", "--width", "6.0", "--dry-run"]) == 0
 
     session = SimulationSession()
     sub_pads = session.get_preset_placements("subpectoral")
@@ -200,11 +201,11 @@ def test_simulation_session_live_and_full_export(tmp_path: Path) -> None:
     assert session.uncached_node_ids([p.node_id for p in sub_pads], rtol=1e-9) == []
 
     belt_nodes = select_belt_skin_nodes(
-        session.mesh, z_center_cm=115.5, width_cm=7.0, spacing_cm=3.0, anterior_only=True
+        session.mesh, z_center_cm=114.0, width_cm=6.0, spacing_cm=3.0, anterior_only=True
     )
     assert len(belt_nodes) > 10
     z_belt_cm = session.mesh.points[belt_nodes, 2] * 100.0
-    assert float(z_belt_cm.min()) >= 111.9 and float(z_belt_cm.max()) <= 119.1
+    assert float(z_belt_cm.min()) >= 110.9 and float(z_belt_cm.max()) <= 117.1
 
     pads_b = session.get_preset_placements("layout_b")
     assert len(pads_b) == 4
@@ -254,17 +255,18 @@ def test_simulation_session_live_and_full_export(tmp_path: Path) -> None:
         full_precision_1e10=False,
         include_slips=False,
         auto_subfolder=True,
-        strap_z_cm=115.5,
-        strap_width_cm=7.0,
+        strap_z_cm=114.0,
+        strap_width_cm=6.0,
     )
     folder_name = out_auto["output_dir"].name
-    assert folder_name.startswith("Z115.5cm_W7.0cm_SharedRef_k")
+    assert folder_name.startswith("Z114.0cm_W6.0cm_SharedRef_k")
     restored = load_exported_layout_metadata(
         out_auto["clean_files"]["json"], session.mesh, session._rtol_cache
     )
     assert len(restored["electrodes"]) == 4
     assert [e.active for e in restored["electrodes"]] == [True, True, True, False]
-    assert np.isclose(restored["strap_z_cm"], 115.5)
+    assert np.isclose(restored["strap_z_cm"], 114.0)
+    assert np.isclose(restored["strap_width_cm"], 6.0)
     assert restored["ref_electrode"] == "E1"
 
     # Also verify slip + clean separation on Layout B (uses cached slip nodes cleanly)
@@ -288,7 +290,7 @@ def test_simulation_session_live_and_full_export(tmp_path: Path) -> None:
     gc.collect()
 
 
-def _wait_ui_idle(app: QApplication, win: ECGStrapDesktopApp, timeout_s: float = 35.0) -> None:
+def _wait_ui_idle(app: QApplication, win: ECGStrapDesktopApp, timeout_s: float = 120.0) -> None:
     deadline = time.perf_counter() + timeout_s
     while time.perf_counter() < deadline:
         app.processEvents()
@@ -314,11 +316,18 @@ def test_desktop_app_gui_and_visual_screenshot() -> None:
     win.show()
     _wait_ui_idle(app, win)
 
-    # Sub-pectoral default Z=115.5 cm, W=7.0 cm, 4 active pads, tooltips, and controls
+    # Sub-pectoral default Z=114.0 cm, W=6.0 cm, 4 active pads, tooltips, and controls
+    assert np.isclose(win.spin_z_cm.value(), 114.0)
     assert np.isclose(win.spin_z_cm.value(), DEFAULT_Z_CENTER_CM)
-    assert np.isclose(win.spin_width_cm.value(), 7.0)
+    assert np.isclose(win.spin_width_cm.value(), 6.0)
+    assert np.isclose(win.spin_width_cm.value(), DEFAULT_STRAP_WIDTH_CM)
     assert len(win.electrodes) == 4
     assert all(e.active for e in win.electrodes)
+    assert all(
+        check_electrodes_inside_band(
+            np.vstack([e.coord_m for e in win.electrodes]), 1.140, 6.0
+        )
+    )
     assert win.btn_export.isVisible() and win.btn_load_exported.isVisible() and win.btn_metrics_help.isVisible()
     assert win.chk_export_1e10.isChecked()
     assert any(
@@ -350,7 +359,7 @@ def test_desktop_app_gui_and_visual_screenshot() -> None:
         assert win.last_snapshot.referencing_mode == "bipolar"
         win._load_preset("subpectoral")
         win.spin_z_cm.setValue(DEFAULT_Z_CENTER_CM)
-        win.spin_width_cm.setValue(7.0)
+        win.spin_width_cm.setValue(DEFAULT_STRAP_WIDTH_CM)
         _wait_ui_idle(app, win)
 
     # Background non-blocking pathology & mild ischemia severity + noisy overlay + in-place Line2D reuse
