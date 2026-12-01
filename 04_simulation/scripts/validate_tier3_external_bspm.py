@@ -56,7 +56,6 @@ from src.clinical_transfer import (
     select_8_from_12_leads,
     snap_points_to_skin_nodes,
 )
-from src.desktop_session import DEFAULT_LAYOUT_PRESETS
 from src.fem_leadfield import compute_tet_gradients_and_volumes
 from src.mesh_loader import load_bodyparts3d_torso
 
@@ -65,6 +64,24 @@ SUBPEC_6_PAD_NAME = "Sub-Pectoral 6-Pad Wrap (6 pads)"
 WIDE_6_PAD_NAME = "Wide 3D 6-Pad Thoracic Belt (8 cm)"
 
 EXTRA_LAYOUT_COORDS: Dict[str, List[Tuple[str, Tuple[float, float, float]]]] = {
+    "Sub-Pectoral Staggered 3D Strap (4 pads)": [
+        ("E1", (-0.058, -0.219, 1.163)),
+        ("E2", (-0.013, -0.218, 1.120)),
+        ("E3", (0.065, -0.217, 1.160)),
+        ("E4", (0.130, -0.179, 1.141)),
+    ],
+    "Staggered 5 cm Mid-Chest (Layout B — 4 pads)": [
+        ("E1", (-0.060, -0.215, 1.220)),
+        ("E2", (0.015, -0.223, 1.170)),
+        ("E3", (0.085, -0.215, 1.225)),
+        ("E4", (0.165, -0.145, 1.170)),
+    ],
+    "Flat Horizontal Mid-Chest (Layout A — 4 pads)": [
+        ("E1", (-0.060, -0.215, 1.195)),
+        ("E2", (0.015, -0.223, 1.195)),
+        ("E3", (0.085, -0.215, 1.195)),
+        ("E4", (0.165, -0.145, 1.195)),
+    ],
     "Compact Horizontal 3-Pad (6 cm)": [
         ("E1", (-0.025, -0.220, 1.195)),
         ("E2", (0.005, -0.223, 1.195)),
@@ -385,7 +402,7 @@ def _prepare_simulator_models(
 
     solver = None
     for lname in LAYOUT_ORDER:
-        specs = EXTRA_LAYOUT_COORDS[lname] if lname in EXTRA_LAYOUT_COORDS else DEFAULT_LAYOUT_PRESETS[lname]
+        specs = EXTRA_LAYOUT_COORDS[lname]
         e_names = tuple(nm for nm, _ in specs)
         targets_m = np.array([xyz for _, xyz in specs], dtype=np.float64)
         node_ids, _ = snap_points_to_skin_nodes(mesh, targets_m)

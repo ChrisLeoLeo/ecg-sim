@@ -46,6 +46,7 @@ from .cardiac_tmp_engine import HEART_REGION_NAMES, SUPPORTED_PATHOLOGIES
 from .clinical_transfer import ANATOMICAL_AXIS_LABELS
 from .desktop_session import (
     DEFAULT_LAYOUT_PRESETS,
+    DEFAULT_PRESET_REFERENCING,
     DEFAULT_STRAP_WIDTH_CM,
     DEFAULT_STRAP_Z_CM,
     ElectrodePlacement,
@@ -127,6 +128,7 @@ class ECGStrapDesktopApp(QMainWindow):
         self.noise_seed: int = 0
         self.last_snapshot: Optional[LiveEvalSnapshot] = None
         self._initial_preset_key = preset_key
+        self._preset_bipolar_pairs: Optional[List[Tuple[str, str]]] = None
         self._busy_solve = False
         self._busy_export = False
         self._pending_solve = False
@@ -966,6 +968,7 @@ class ECGStrapDesktopApp(QMainWindow):
             name = self._next_pad_name()
             self.electrodes.append(self.session.snap_point_to_placement(pt, name))
             self.selected_pad_idx = len(self.electrodes) - 1
+            self._preset_bipolar_pairs = None
 
         self._refresh_electrode_table_and_markers()
         self._trigger_live_evaluation()
@@ -1020,6 +1023,7 @@ class ECGStrapDesktopApp(QMainWindow):
         self._syncing_controls = True
         try:
             self.electrodes = loaded["electrodes"]
+            self._preset_bipolar_pairs = None
             self.selected_pad_idx = 0 if self.electrodes else -1
             z_cm = float(loaded["strap_z_cm"])
             w_cm = float(loaded["strap_width_cm"])
@@ -1064,21 +1068,45 @@ class ECGStrapDesktopApp(QMainWindow):
     def _load_preset(self, label: str) -> None:
         if self.session is None:
             return
-        self.electrodes = self.session.get_preset_placements(label)
+        resolved_label = PRESET_KEY_MAP.get(label, label)
+        self.electrodes = self.session.get_preset_placements(resolved_label)
         self.selected_pad_idx = 0 if self.electrodes else -1
+        ref_cfg = DEFAULT_PRESET_REFERENCING.get(resolved_label, {})
+        self._preset_bipolar_pairs = (
+            list(ref_cfg["bipolar_pairs"]) if "bipolar_pairs" in ref_cfg else None
+        )
+        if "referencing_mode" in ref_cfg:
+            idx_mode = self.ref_mode_combo.findData(ref_cfg["referencing_mode"])
+            if idx_mode >= 0:
+                self._syncing_controls = True
+                try:
+                    self.ref_mode_combo.setCurrentIndex(idx_mode)
+                finally:
+                    self._syncing_controls = False
         self._refresh_electrode_table_and_markers()
+        if "ref_electrode" in ref_cfg:
+            idx_ref = self.ref_pad_combo.findText(str(ref_cfg["ref_electrode"]))
+            if idx_ref >= 0:
+                self._syncing_controls = True
+                try:
+                    self.ref_pad_combo.setCurrentIndex(idx_ref)
+                finally:
+                    self._syncing_controls = False
+                self._refresh_electrode_table_and_markers()
         self._trigger_live_evaluation()
 
     def _on_delete_selected_pad(self) -> None:
         if not (0 <= self.selected_pad_idx < len(self.electrodes)):
             return
         del self.electrodes[self.selected_pad_idx]
+        self._preset_bipolar_pairs = None
         self.selected_pad_idx = min(self.selected_pad_idx, len(self.electrodes) - 1)
         self._refresh_electrode_table_and_markers()
         self._trigger_live_evaluation()
 
     def _on_clear_pads(self) -> None:
         self.electrodes.clear()
+        self._preset_bipolar_pairs = None
         self.selected_pad_idx = -1
         self._refresh_electrode_table_and_markers()
         self._trigger_live_evaluation()
@@ -1155,6 +1183,20 @@ class ECGStrapDesktopApp(QMainWindow):
     # ------------------------------------------------------------------
     # Non-Blocking Live Evaluation & Background FEM Solves
     # ------------------------------------------------------------------
+    def _resolve_active_bipolar_pairs(
+        self,
+        active_pads: Sequence[ElectrodePlacement],
+        ref_mode: str,
+    ) -> Optional[List[Tuple[str, str]]]:
+        """Return preset spanning-tree bipolar pairs only while all preset pads remain active."""
+        if ref_mode != "bipolar" or not self._preset_bipolar_pairs:
+            return None
+        active_names = {e.name for e in active_pads}
+        pair_names = {nm for pair in self._preset_bipolar_pairs for nm in pair}
+        if pair_names == active_names:
+            return list(self._preset_bipolar_pairs)
+        return None
+
     def _current_eval_params(self) -> Dict[str, Any]:
         rtol = float(self.rtol_combo.currentData())
         ref_mode = str(self.ref_mode_combo.currentData())
@@ -1170,6 +1212,7 @@ class ECGStrapDesktopApp(QMainWindow):
         return {
             "referencing_mode": ref_mode,
             "ref_electrode": ref_name,
+            "bipolar_pairs": self._resolve_active_bipolar_pairs(active_pads, ref_mode),
             "pathology": self.pathology_combo.currentText(),
             "ischemia_severity": self.slider_isch.value() / 100.0,
             "noise_clean": self.chk_clean_noise.isChecked(),
@@ -1477,6 +1520,7 @@ class ECGStrapDesktopApp(QMainWindow):
                 electrodes=electrodes_copy,
                 referencing_mode=params["referencing_mode"],
                 ref_electrode=params["ref_electrode"],
+                bipolar_pairs=params["bipolar_pairs"],
                 ischemia_severity=params["ischemia_severity"],
                 interactive_rtol=params["rtol"],
                 full_precision_1e10=full_1e10,

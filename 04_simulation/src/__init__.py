@@ -53,6 +53,7 @@ from .clinical_transfer import (
 )
 from .desktop_session import (
     DEFAULT_LAYOUT_PRESETS,
+    DEFAULT_PRESET_REFERENCING,
     ElectrodePlacement,
     LiveEvalSnapshot,
     SimulationSession,
@@ -112,6 +113,7 @@ __all__ = [
     "select_8_from_12_leads",
     "snap_points_to_skin_nodes",
     "DEFAULT_LAYOUT_PRESETS",
+    "DEFAULT_PRESET_REFERENCING",
     "ElectrodePlacement",
     "LiveEvalSnapshot",
     "SimulationSession",

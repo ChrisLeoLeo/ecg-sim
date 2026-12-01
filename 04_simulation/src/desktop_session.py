@@ -54,34 +54,87 @@ SIM_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_STRAP_Z_CM: float = 114.0
 DEFAULT_STRAP_WIDTH_CM: float = 6.0
 
-# Target presets in verified BodyParts3D LPS coordinates (meters)
+# Target presets in verified BodyParts3D LPS coordinates (meters), inside Z=114.0 +/- 3.0 cm
 DEFAULT_LAYOUT_PRESETS: Dict[str, List[Tuple[str, Tuple[float, float, float]]]] = {
-    "Sub-Pectoral Staggered 3D Strap (4 pads)": [
+    "Sub-Pectoral 5-Pad Bipolar Tree (Recommended)": [
+        ("E1", (-0.1638, -0.1049, 1.1624)),
+        ("E2", (-0.0693, -0.2183, 1.1664)),
+        ("E3", (0.1070, -0.2078, 1.1688)),
+        ("E4", (0.1258, -0.1849, 1.1105)),
+        ("E5", (0.1626, -0.1131, 1.1691)),
+    ],
+    "Sub-Pectoral 5-Pad Front-Compact (Bipolar)": [
+        ("E1", (-0.1473, -0.1519, 1.1678)),
+        ("E2", (-0.0488, -0.2203, 1.1690)),
+        ("E3", (0.0364, -0.2202, 1.1145)),
+        ("E4", (0.1229, -0.1935, 1.1699)),
+        ("E5", (0.1362, -0.1699, 1.1128)),
+    ],
+    "Sub-Pectoral 4-Pad Bipolar Tree": [
+        ("E1", (-0.1638, -0.1049, 1.1624)),
+        ("E2", (-0.0488, -0.2203, 1.1690)),
+        ("E3", (0.1409, -0.1613, 1.1662)),
+        ("E4", (0.1545, -0.1111, 1.1122)),
+    ],
+    "Sub-Pectoral 4-Pad Shared Ref": [
+        ("E1", (-0.1595, -0.1079, 1.1410)),
+        ("E2", (0.0566, -0.2199, 1.1680)),
+        ("E3", (0.1258, -0.1849, 1.1105)),
+        ("E4", (0.1626, -0.1131, 1.1691)),
+    ],
+    "Sub-Pectoral 6-Pad Bipolar Tree (Max Coverage)": [
+        ("E1", (-0.1638, -0.1049, 1.1624)),
+        ("E2", (-0.1231, -0.1898, 1.1103)),
+        ("E3", (-0.0693, -0.2183, 1.1664)),
+        ("E4", (0.1070, -0.2078, 1.1688)),
+        ("E5", (0.1310, -0.1790, 1.1244)),
+        ("E6", (0.1647, -0.0982, 1.1635)),
+    ],
+    "Legacy Sub-Pectoral 4-Pad (Sternum Baseline)": [
         ("E1", (-0.058, -0.219, 1.163)),
         ("E2", (-0.013, -0.218, 1.120)),
         ("E3", (0.065, -0.217, 1.160)),
         ("E4", (0.130, -0.179, 1.141)),
     ],
-    "Staggered 5 cm Mid-Chest (Layout B — 4 pads)": [
-        ("E1", (-0.060, -0.215, 1.220)),
-        ("E2", (0.015, -0.223, 1.170)),
-        ("E3", (0.085, -0.215, 1.225)),
-        ("E4", (0.165, -0.145, 1.170)),
-    ],
-    "Flat Horizontal Mid-Chest (Layout A — 4 pads)": [
-        ("E1", (-0.060, -0.215, 1.195)),
-        ("E2", (0.015, -0.223, 1.195)),
-        ("E3", (0.085, -0.215, 1.195)),
-        ("E4", (0.165, -0.145, 1.195)),
-    ],
     "Empty (Start from Scratch)": [],
 }
 
 PRESET_KEY_MAP: Dict[str, str] = {
-    "subpectoral": "Sub-Pectoral Staggered 3D Strap (4 pads)",
-    "layout_b": "Staggered 5 cm Mid-Chest (Layout B — 4 pads)",
-    "layout_a": "Flat Horizontal Mid-Chest (Layout A — 4 pads)",
+    "subpectoral": "Sub-Pectoral 5-Pad Bipolar Tree (Recommended)",
+    "opt_5pad": "Sub-Pectoral 5-Pad Bipolar Tree (Recommended)",
+    "opt_5pad_compact": "Sub-Pectoral 5-Pad Front-Compact (Bipolar)",
+    "opt_4pad_bipolar": "Sub-Pectoral 4-Pad Bipolar Tree",
+    "opt_4pad_shared": "Sub-Pectoral 4-Pad Shared Ref",
+    "opt_6pad": "Sub-Pectoral 6-Pad Bipolar Tree (Max Coverage)",
+    "legacy_subpec4": "Legacy Sub-Pectoral 4-Pad (Sternum Baseline)",
     "empty": "Empty (Start from Scratch)",
+}
+
+DEFAULT_PRESET_REFERENCING: Dict[str, Dict[str, Any]] = {
+    "Sub-Pectoral 5-Pad Bipolar Tree (Recommended)": {
+        "referencing_mode": "bipolar",
+        "bipolar_pairs": [("E2", "E1"), ("E4", "E2"), ("E4", "E3"), ("E5", "E4")],
+    },
+    "Sub-Pectoral 5-Pad Front-Compact (Bipolar)": {
+        "referencing_mode": "bipolar",
+        "bipolar_pairs": [("E2", "E1"), ("E3", "E2"), ("E5", "E3"), ("E5", "E4")],
+    },
+    "Sub-Pectoral 4-Pad Bipolar Tree": {
+        "referencing_mode": "bipolar",
+        "bipolar_pairs": [("E2", "E1"), ("E4", "E1"), ("E4", "E3")],
+    },
+    "Sub-Pectoral 4-Pad Shared Ref": {
+        "referencing_mode": "shared_ref",
+        "ref_electrode": "E3",
+    },
+    "Sub-Pectoral 6-Pad Bipolar Tree (Max Coverage)": {
+        "referencing_mode": "bipolar",
+        "bipolar_pairs": [("E3", "E1"), ("E3", "E2"), ("E5", "E2"), ("E5", "E4"), ("E6", "E5")],
+    },
+    "Legacy Sub-Pectoral 4-Pad (Sternum Baseline)": {
+        "referencing_mode": "shared_ref",
+        "ref_electrode": "E1",
+    },
 }
 
 

@@ -195,9 +195,9 @@ def test_simulation_session_live_and_full_export(tmp_path: Path) -> None:
 
     session = SimulationSession()
     sub_pads = session.get_preset_placements("subpectoral")
-    assert len(sub_pads) == 4
+    assert len(sub_pads) == 5
     mean_sub_z_cm = float(np.mean([p.coord_m[2] for p in sub_pads]) * 100.0)
-    assert 112.0 <= mean_sub_z_cm <= 118.5
+    assert 111.0 <= mean_sub_z_cm <= 117.0
     assert session.uncached_node_ids([p.node_id for p in sub_pads], rtol=1e-9) == []
 
     belt_nodes = select_belt_skin_nodes(
@@ -207,28 +207,33 @@ def test_simulation_session_live_and_full_export(tmp_path: Path) -> None:
     z_belt_cm = session.mesh.points[belt_nodes, 2] * 100.0
     assert float(z_belt_cm.min()) >= 110.9 and float(z_belt_cm.max()) <= 117.1
 
-    pads_b = session.get_preset_placements("layout_b")
-    assert len(pads_b) == 4
-    assert session.uncached_node_ids([p.node_id for p in pads_b], rtol=1e-9) == []
+    pads_4 = session.get_preset_placements("opt_4pad_shared")
+    assert len(pads_4) == 4
+    assert session.uncached_node_ids([p.node_id for p in pads_4], rtol=1e-9) == []
+    assert all(
+        check_electrodes_inside_band(
+            np.vstack([p.coord_m for p in pads_4]), 1.140, 6.0
+        )
+    )
 
     # 1. All 3 referencing modes + active/inactive pad toggling
     for mode, expected_k in (("shared_ref", 3), ("bipolar", 3), ("avg_ref", 4)):
         snap = session.evaluate_live(
-            pads_b, referencing_mode=mode, ref_electrode="E1", rtol=1e-6
+            pads_4, referencing_mode=mode, ref_electrode="E3", rtol=1e-6
         )
         assert len(snap.channel_names) == expected_k
         assert snap.S_geo_pct.shape == (expected_k, 10)
         assert snap.A_energy_pct.shape == (expected_k, 10)
         assert tuple(snap.orthogonality.axis_energy_share.keys()) == ANATOMICAL_AXIS_LABELS
 
-    pads_b[3].active = False
-    snap_3pads = session.evaluate_live(pads_b, referencing_mode="shared_ref", ref_electrode="E1", rtol=1e-6)
+    pads_4[3].active = False
+    snap_3pads = session.evaluate_live(pads_4, referencing_mode="shared_ref", ref_electrode="E3", rtol=1e-6)
     assert len(snap_3pads.channel_names) == 2
-    pads_b[3].active = True
+    pads_4[3].active = True
 
     # 2. Fast noise reapply (< 50 ms) & ischemia severity check
     snap_clean = session.evaluate_live(
-        pads_b, pathology="ischemia_anterior", ischemia_severity=1.0, noise_clean=True, rtol=1e-6
+        pads_4, pathology="ischemia_anterior", ischemia_severity=1.0, noise_clean=True, rtol=1e-6
     )
     np.testing.assert_array_equal(snap_clean.strap_ecg_clean_mv, snap_clean.strap_ecg_display_mv)
 
@@ -238,13 +243,13 @@ def test_simulation_session_live_and_full_export(tmp_path: Path) -> None:
     assert not np.allclose(snap_re.strap_ecg_display_mv, snap_clean.strap_ecg_clean_mv)
 
     snap_mild = session.evaluate_live(
-        pads_b, pathology="ischemia_anterior", ischemia_severity=0.25, noise_clean=False, snr_db=10.0, rtol=1e-6
+        pads_4, pathology="ischemia_anterior", ischemia_severity=0.25, noise_clean=False, snr_db=10.0, rtol=1e-6
     )
     assert not np.allclose(snap_mild.strap_ecg_clean_mv, snap_clean.strap_ecg_clean_mv)
     assert not np.allclose(snap_mild.strap_ecg_display_mv, snap_mild.strap_ecg_clean_mv)
 
     # 3. Full one-click export with auto-named subfolder + inactive pad metadata roundtrip
-    sub_pads[3].active = False  # E4 inactive, E1-E3 active
+    sub_pads[3].active = False  # E4 inactive, 4 of 5 pads active
     out_auto = session.run_full_export(
         output_dir=tmp_path / "auto_root",
         electrodes=sub_pads,
@@ -263,18 +268,18 @@ def test_simulation_session_live_and_full_export(tmp_path: Path) -> None:
     restored = load_exported_layout_metadata(
         out_auto["clean_files"]["json"], session.mesh, session._rtol_cache
     )
-    assert len(restored["electrodes"]) == 4
-    assert [e.active for e in restored["electrodes"]] == [True, True, True, False]
+    assert len(restored["electrodes"]) == 5
+    assert [e.active for e in restored["electrodes"]] == [True, True, True, False, True]
     assert np.isclose(restored["strap_z_cm"], 114.0)
     assert np.isclose(restored["strap_width_cm"], 6.0)
     assert restored["ref_electrode"] == "E1"
 
-    # Also verify slip + clean separation on Layout B (uses cached slip nodes cleanly)
+    # Also verify slip + clean separation on optimized 4-pad shared_ref (uses cached slip nodes cleanly)
     out_slips = session.run_full_export(
         output_dir=tmp_path / "slips_root",
-        electrodes=pads_b,
+        electrodes=pads_4,
         referencing_mode="shared_ref",
-        ref_electrode="E1",
+        ref_electrode="E3",
         ischemia_severity=0.25,
         interactive_rtol=1e-6,
         full_precision_1e10=False,
@@ -316,12 +321,12 @@ def test_desktop_app_gui_and_visual_screenshot() -> None:
     win.show()
     _wait_ui_idle(app, win)
 
-    # Sub-pectoral default Z=114.0 cm, W=6.0 cm, 4 active pads, tooltips, and controls
+    # Sub-pectoral default Z=114.0 cm, W=6.0 cm, 5 active pads (bipolar tree), tooltips, and controls
     assert np.isclose(win.spin_z_cm.value(), 114.0)
     assert np.isclose(win.spin_z_cm.value(), DEFAULT_Z_CENTER_CM)
     assert np.isclose(win.spin_width_cm.value(), 6.0)
     assert np.isclose(win.spin_width_cm.value(), DEFAULT_STRAP_WIDTH_CM)
-    assert len(win.electrodes) == 4
+    assert len(win.electrodes) == 5
     assert all(e.active for e in win.electrodes)
     assert all(
         check_electrodes_inside_band(
@@ -336,20 +341,23 @@ def test_desktop_app_gui_and_visual_screenshot() -> None:
     )
     assert len(win.lbl_kappa_3d.toolTip()) > 10
     assert win.last_snapshot is not None
+    assert win.last_snapshot.referencing_mode == "bipolar"
+    assert win.last_snapshot.channel_names == ("E2-E1", "E4-E2", "E4-E3", "E5-E4")
     assert "strap_band" in win.plotter.renderer.actors
 
-    # Toggle electrode active checkbox off & back on
+    # Toggle electrode E4 active checkbox off (falls back to 3 adjacent channels) & back on (restores 4)
     chk_item = win.elec_table.item(3, 0)
     chk_item.setCheckState(Qt.Unchecked)
     _wait_ui_idle(app, win)
     assert win.electrodes[3].active is False
-    assert len(win.last_snapshot.channel_names) == 2
+    assert len(win.last_snapshot.channel_names) == 3
 
     chk_item = win.elec_table.item(3, 0)
     chk_item.setCheckState(Qt.Checked)
     _wait_ui_idle(app, win)
     assert win.electrodes[3].active is True
-    assert len(win.last_snapshot.channel_names) == 3
+    assert len(win.last_snapshot.channel_names) == 4
+    assert win.last_snapshot.channel_names == ("E2-E1", "E4-E2", "E4-E3", "E5-E4")
 
     # Test legacy metadata reload if present on disk, then return cleanly to sub-pectoral preset
     legacy_meta = SIM_ROOT / "logs" / "step3_exports" / "Z114.8-W6.0-Bipolar" / "clean_transfer_base_metadata.json"
@@ -377,7 +385,7 @@ def test_desktop_app_gui_and_visual_screenshot() -> None:
     win.slider_snr.setValue(8)
     _wait_ui_idle(app, win)
     line_ids_after = [id(ln) for ln in win._ecg_disp_lines]
-    assert line_ids_before == line_ids_after and len(line_ids_before) == 3
+    assert line_ids_before == line_ids_after and len(line_ids_before) == 4
 
     # Restore SNR=12 dB cleanly for preview capture
     win.slider_snr.setValue(12)

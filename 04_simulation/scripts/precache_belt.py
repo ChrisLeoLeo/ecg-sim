@@ -31,6 +31,8 @@ def select_belt_skin_nodes(
     width_cm: float,
     spacing_cm: float = 2.5,
     anterior_only: bool = False,
+    y_max_cm: Optional[float] = None,
+    sternum_excl_cm: Optional[float] = None,
 ) -> np.ndarray:
     """Select well-spaced outer skin node IDs within [z_center - width/2, z_center + width/2]."""
     skin_ids = mesh.skin_node_indices
@@ -39,8 +41,12 @@ def select_belt_skin_nodes(
     z_c = float(z_center_cm) / 100.0
     half_w = max(float(width_cm), 0.2) / 200.0
     mask = np.abs(pts[:, 2] - z_c) <= half_w
-    if anterior_only:
+    if y_max_cm is not None:
+        mask &= pts[:, 1] <= (float(y_max_cm) / 100.0)
+    elif anterior_only:
         mask &= pts[:, 1] <= -0.05
+    if sternum_excl_cm is not None and float(sternum_excl_cm) > 0.0:
+        mask &= np.abs(pts[:, 0]) >= (float(sternum_excl_cm) / 100.0)
 
     cand_ids = skin_ids[mask]
     cand_pts = pts[mask]
@@ -97,6 +103,18 @@ def main(argv: Optional[List[str]] = None) -> int:
         action="store_true",
         help="Restrict grid to anterior/lateral chest (Y <= -5 cm)",
     )
+    parser.add_argument(
+        "--y-max-cm",
+        type=float,
+        default=None,
+        help="Optional posterior cutoff in cm (keep nodes with Y <= y_max_cm; supersedes --anterior-only)",
+    )
+    parser.add_argument(
+        "--sternum-excl-cm",
+        type=float,
+        default=None,
+        help="Optional half-width sternum exclusion zone in cm (keep nodes with |X| >= sternum_excl_cm)",
+    )
     parser.add_argument("--max-nodes", type=int, default=None, help="Optional cap on new nodes to solve")
     parser.add_argument("--batch-size", type=int, default=8, help="Incremental disk save batch size (default: 8)")
     parser.add_argument(
@@ -116,6 +134,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         width_cm=args.width,
         spacing_cm=args.spacing_cm,
         anterior_only=args.anterior_only,
+        y_max_cm=args.y_max_cm,
+        sternum_excl_cm=args.sternum_excl_cm,
     )
     cached_rtols = read_cached_skin_rtols(DEFAULT_CACHE, partitions)
     missing_ids = [
@@ -128,7 +148,8 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     print(
         f"[precache_belt] Band Z={args.z_center:.1f} cm +/- {args.width/2.0:.1f} cm "
-        f"(spacing={args.spacing_cm:.1f} cm, anterior_only={args.anterior_only}):"
+        f"(spacing={args.spacing_cm:.1f} cm, anterior_only={args.anterior_only}, "
+        f"y_max_cm={args.y_max_cm}, sternum_excl_cm={args.sternum_excl_cm}):"
     )
     print(f"  Grid nodes selected : {len(target_ids)}")
     print(f"  Already satisfied   : {len(target_ids) - len(missing_ids)} (at rtol <= {args.rtol:.0e})")
