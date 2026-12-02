@@ -1,0 +1,25 @@
+# Stage 1: Clinical 12-Lead / 8-Lead Reference Verification on PTB-XL (100 Hz)
+defaults:
+  fs: 100
+  task: superdiagnostic
+  arch: xresnet1d18
+  normalization: train_channel_zscore
+  epochs: 40
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 0.01
+  dropout: 0.5
+  seeds: [42, 43, 44]
+  num_workers: 4
+  augment:
+    enabled: false
+
+reference_experiment: arm_a_clinical_8lead
+
+experiments:
+  - name: arm_a_clinical_8lead
+    arm: clinical_8
+  - name: arm_a12_clinical_12lead_sanity
+    arm: clinical_12
+  - name: arm_d_clinical_lead_I
+    arm: clinical_lead_I

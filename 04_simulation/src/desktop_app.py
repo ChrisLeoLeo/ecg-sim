@@ -1557,6 +1557,8 @@ class ECGStrapDesktopApp(QMainWindow):
             f"Exported clean base, stress beats, and {slip_n} slip variant(s) to:\n"
             f"{summary['output_dir']}\n\n"
             f"Solve rtol: {summary['export_rtol']:.0e}\n"
+            f"Clean Base T_probes,8 (alpha=1e-2) Held-Out R²: {res.heldout_probes_ui_r2:.4f} "
+            f"(NRMSE={res.heldout_probes_ui_nrmse:.4f})\n"
             f"Clean Base T_fem_8 Held-Out R²: {res.heldout_forward_r2:.4f} (NRMSE={res.heldout_forward_nrmse:.4f})\n"
             f"Inverse Strap->8 Held-Out R²: {res.heldout_inverse_r2:.4f}\n"
             f"κ_3D: {res.orthogonality.kappa_3d:.2f}"

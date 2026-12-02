@@ -133,3 +133,19 @@ Executed via [validate_tier3_external_bspm.py](scripts/validate_tier3_external_b
 - **Artifacts:** [tier3_external_validation.md](logs/tier3_external/tier3_external_validation.md), [tier3_external_validation.json](logs/tier3_external/tier3_external_validation.json), [tier3_bratislava_zeroshot_summary.png](logs/tier3_external/tier3_bratislava_zeroshot_summary.png), [tier3_kit_pacing_and_layout_ranking.png](logs/tier3_external/tier3_kit_pacing_and_layout_ranking.png).
 
 > *Note:* Full dynamic transmembrane `openCARP` WSL2 simulations were intentionally replaced/deferred in favor of independent `scikit-fem` stiffness verification plus external clinical/FEM BSPM validation above.
+
+---
+
+## Stage 0 (2026-12-01): First-Class `T_probes,8` Exports & `05_ml_pipeline` Bundle Readiness
+
+To validate **`5pad_bipolar_tree_balanced`** and geometry-only **`T_probes,8`** ($\alpha = 10^{-2}$) inside the PyTorch `PTB-XL` ML pipeline before iterating on the Transfer Problem:
+
+1. **Simulation Export Modernization (`src/clinical_transfer.py`, `src/desktop_app.py`):**
+   - Added `fit_probes_only_transfer()` and exported `T_probes_ui_8` ($\alpha = 10^{-2}$), `T_probes_ui_12`, `T_probes_loro_8/12`, `T_probes_strap_to_8/12`, `L_12_reg`, and probe held-out metrics directly inside `clean_transfer_base.*` and `slip_transfer_variants.*`.
+   - Re-ran [test_step3_clinical_transfer.py](tests/test_step3_clinical_transfer.py): **2/2 PASSED** (`779.30 s`).
+   - Re-ran [test_step4_desktop_app.py](tests/test_step4_desktop_app.py): **4/4 PASSED** (`887.13 s`; `HeartLeadOperator build = 4.22 s`, `3-ch eval = 0.176 s`).
+2. **Frozen ML Transfer Bundle (`05_ml_pipeline/transfer_bundles/v1_subpec_z114/`):**
+   - Generated via [export_transfer_bundle.py](../05_ml_pipeline/src/export_transfer_bundle.py) at `rtol = 1e-9` in `1611.23 s` (`48` files, `350,365` bytes total) covering `5pad_bipolar_tree_balanced`, `5pad_bipolar_tree_compact_anterior`, `4pad_bipolar_tree_balanced`, `6pad_bipolar_tree_balanced`, and `baseline_subpec4_shared_ref` (each with clean base + `6` slip scenarios + separated `KIT` Fine-FEM and `13`-patient `Bratislava` empirical stress matrices).
+   - **`5pad_bipolar_tree_balanced` (`5` pads, `4` channels `E2-E1, E4-E2, E4-E3, E5-E4`):** $\kappa_{3D} = 1.4624$, `effective_rank = 2.8226`, `heldout_probes_ui_r2 = 0.9605`, `heldout_fem_r2 = 0.9760`, `heldout_inverse_r2 = 0.9559`; Bratislava zero-shot `T_probes_ui_8` `mean_r = 0.9472` (`lopo_empirical_fwd_mean_r = 0.9540`), KIT Fine-FEM zero-shot `T_probes_ui_8` `mean_r = 0.9403`.
+3. **ML Pipeline CPU Verification (`05_ml_pipeline/tests/test_ml_pipeline.py`):**
+   - Ran under isolated `05_ml_pipeline/.venv_ml` (`torch 2.15.0+cpu`): **8/8 PASSED** (`66.75 s`), verifying bundle integrity, $SO(3)$ tilt, correlated pre-referencing per-pad `nstdb` noise, `WFDB` dynamic lead selection, patient-disjoint splits, `XResNet1d-18` & `Inception1d` (`C_in ∈ {1..12}`, `100/500 Hz`), and an end-to-end 2-epoch CPU smoke test.

@@ -1,0 +1,9 @@
+# Stage 3: Standalone Stress Evaluation Parameters (Cross-Transfer, KIT/Bratislava, Slip, Tilt, NSTDB)
+bundle_dir: 05_ml_pipeline/transfer_bundles/v1_subpec_z114
+nstdb_dir: 04_simulation/meshes/nstdb
+snr_levels_db: [24, 18, 12, 6]
+tilt_angles_deg:
+  - [12.0, -8.0, 10.0]
+  - [-12.0, 8.0, -10.0]
+gain_factors: [0.7, 1.4]
+batch_size: 128

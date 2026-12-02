@@ -1,0 +1,176 @@
+{
+  "is_external_empirical_stress": true,
+  "purpose": "Stage 3 cross-anatomy domain-shift evaluation ONLY (strictly separate from clean physics).",
+  "kit_sim": {
+    "available": true,
+    "n_pacing_sites": 8,
+    "sites": [
+      "01_SEPTUMCENTER",
+      "04_LVLAT",
+      "05_LVAPEX",
+      "07_LVANTERIOR",
+      "09_RVPOSTERIOR",
+      "10_RVANTERIOR",
+      "14_LVLATEPI",
+      "15_LVLATENDO"
+    ],
+    "layouts": {
+      "5pad_bipolar_tree_balanced": {
+        "selected_alpha": 0.001,
+        "rel_matrix_diff_vs_T_probes_ui_8": 1.8319,
+        "zero_shot_T_probes_ui_mean_r": 0.9403,
+        "empirical_in_sample_mean_r": 0.992
+      },
+      "5pad_bipolar_tree_compact_anterior": {
+        "selected_alpha": 0.001,
+        "rel_matrix_diff_vs_T_probes_ui_8": 2.1612,
+        "zero_shot_T_probes_ui_mean_r": 0.855,
+        "empirical_in_sample_mean_r": 0.9809
+      },
+      "4pad_bipolar_tree_balanced": {
+        "selected_alpha": 0.001,
+        "rel_matrix_diff_vs_T_probes_ui_8": 1.7216,
+        "zero_shot_T_probes_ui_mean_r": 0.9402,
+        "empirical_in_sample_mean_r": 0.9916
+      },
+      "6pad_bipolar_tree_balanced": {
+        "selected_alpha": 0.001,
+        "rel_matrix_diff_vs_T_probes_ui_8": 1.832,
+        "zero_shot_T_probes_ui_mean_r": 0.8853,
+        "empirical_in_sample_mean_r": 0.993
+      },
+      "baseline_subpec4_shared_ref": {
+        "selected_alpha": 0.001,
+        "rel_matrix_diff_vs_T_probes_ui_8": 2.3275,
+        "zero_shot_T_probes_ui_mean_r": 0.8876,
+        "empirical_in_sample_mean_r": 0.9812
+      }
+    }
+  },
+  "bratislava_2026": {
+    "available": true,
+    "n_patients": 13,
+    "patient_ids": [
+      "P001",
+      "P002",
+      "P004",
+      "P006",
+      "P010",
+      "P020",
+      "P023",
+      "P024",
+      "P027",
+      "P008",
+      "P021",
+      "P029",
+      "P036"
+    ],
+    "layouts": {
+      "5pad_bipolar_tree_balanced": {
+        "pooled_alpha": 0.03,
+        "lopo_alphas": [
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.1,
+          0.01,
+          0.03,
+          0.03
+        ],
+        "rel_matrix_diff_vs_T_probes_ui_8": 0.481,
+        "zero_shot_T_probes_ui_mean_r": 0.9472,
+        "lopo_empirical_fwd_mean_r": 0.954
+      },
+      "5pad_bipolar_tree_compact_anterior": {
+        "pooled_alpha": 0.03,
+        "lopo_alphas": [
+          0.01,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.01,
+          0.03,
+          0.03
+        ],
+        "rel_matrix_diff_vs_T_probes_ui_8": 0.5038,
+        "zero_shot_T_probes_ui_mean_r": 0.915,
+        "lopo_empirical_fwd_mean_r": 0.9441
+      },
+      "4pad_bipolar_tree_balanced": {
+        "pooled_alpha": 0.01,
+        "lopo_alphas": [
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.03,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "rel_matrix_diff_vs_T_probes_ui_8": 0.5676,
+        "zero_shot_T_probes_ui_mean_r": 0.9655,
+        "lopo_empirical_fwd_mean_r": 0.9645
+      },
+      "6pad_bipolar_tree_balanced": {
+        "pooled_alpha": 0.03,
+        "lopo_alphas": [
+          0.03,
+          0.03,
+          0.01,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.01,
+          0.03,
+          0.03
+        ],
+        "rel_matrix_diff_vs_T_probes_ui_8": 0.5148,
+        "zero_shot_T_probes_ui_mean_r": 0.9244,
+        "lopo_empirical_fwd_mean_r": 0.9419
+      },
+      "baseline_subpec4_shared_ref": {
+        "pooled_alpha": 0.03,
+        "lopo_alphas": [
+          0.03,
+          0.1,
+          0.03,
+          0.03,
+          0.03,
+          0.1,
+          0.1,
+          0.03,
+          0.03,
+          0.1,
+          0.03,
+          0.03,
+          0.1
+        ],
+        "rel_matrix_diff_vs_T_probes_ui_8": 0.4631,
+        "zero_shot_T_probes_ui_mean_r": 0.9399,
+        "lopo_empirical_fwd_mean_r": 0.9527
+      }
+    }
+  }
+}

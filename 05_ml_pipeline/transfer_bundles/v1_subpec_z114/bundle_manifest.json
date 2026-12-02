@@ -1,0 +1,193 @@
+{
+  "bundle_version": "v1_subpec_z114",
+  "created_utc": "2026-12-01T13:03:34.950972+00:00",
+  "solve_rtol": 1e-09,
+  "elapsed_s": 1611.23,
+  "layouts": {
+    "5pad_bipolar_tree_balanced": {
+      "n_pads": 5,
+      "n_channels": 4,
+      "channel_names": [
+        "E2-E1",
+        "E4-E2",
+        "E4-E3",
+        "E5-E4"
+      ],
+      "kappa_3d": 1.4624,
+      "effective_rank": 2.8226,
+      "heldout_probes_ui_r2": 0.9605,
+      "heldout_fem_r2": 0.976,
+      "heldout_inverse_r2": 0.9559,
+      "clean_npz": "5pad_bipolar_tree_balanced__clean.npz",
+      "clean_meta": "5pad_bipolar_tree_balanced__clean_metadata.json",
+      "slips_npz": "5pad_bipolar_tree_balanced__slips.npz",
+      "slips_meta": "5pad_bipolar_tree_balanced__slips_metadata.json",
+      "slip_scenarios": [
+        "sup_0.5cm",
+        "inf_0.5cm",
+        "sup_1.0cm",
+        "inf_1.0cm",
+        "circ_left_1.0cm",
+        "circ_right_1.0cm"
+      ]
+    },
+    "5pad_bipolar_tree_compact_anterior": {
+      "n_pads": 5,
+      "n_channels": 4,
+      "channel_names": [
+        "E2-E1",
+        "E3-E2",
+        "E5-E3",
+        "E5-E4"
+      ],
+      "kappa_3d": 1.6241,
+      "effective_rank": 2.7959,
+      "heldout_probes_ui_r2": 0.9569,
+      "heldout_fem_r2": 0.9599,
+      "heldout_inverse_r2": 0.9409,
+      "clean_npz": "5pad_bipolar_tree_compact_anterior__clean.npz",
+      "clean_meta": "5pad_bipolar_tree_compact_anterior__clean_metadata.json",
+      "slips_npz": "5pad_bipolar_tree_compact_anterior__slips.npz",
+      "slips_meta": "5pad_bipolar_tree_compact_anterior__slips_metadata.json",
+      "slip_scenarios": [
+        "sup_0.5cm",
+        "inf_0.5cm",
+        "sup_1.0cm",
+        "inf_1.0cm",
+        "circ_left_1.0cm",
+        "circ_right_1.0cm"
+      ]
+    },
+    "4pad_bipolar_tree_balanced": {
+      "n_pads": 4,
+      "n_channels": 3,
+      "channel_names": [
+        "E2-E1",
+        "E4-E1",
+        "E4-E3"
+      ],
+      "kappa_3d": 2.3964,
+      "effective_rank": 2.3691,
+      "heldout_probes_ui_r2": 0.9767,
+      "heldout_fem_r2": 0.9788,
+      "heldout_inverse_r2": 0.9048,
+      "clean_npz": "4pad_bipolar_tree_balanced__clean.npz",
+      "clean_meta": "4pad_bipolar_tree_balanced__clean_metadata.json",
+      "slips_npz": "4pad_bipolar_tree_balanced__slips.npz",
+      "slips_meta": "4pad_bipolar_tree_balanced__slips_metadata.json",
+      "slip_scenarios": [
+        "sup_0.5cm",
+        "inf_0.5cm",
+        "sup_1.0cm",
+        "inf_1.0cm",
+        "circ_left_1.0cm",
+        "circ_right_1.0cm"
+      ]
+    },
+    "6pad_bipolar_tree_balanced": {
+      "n_pads": 6,
+      "n_channels": 5,
+      "channel_names": [
+        "E3-E1",
+        "E3-E2",
+        "E5-E2",
+        "E5-E4",
+        "E6-E5"
+      ],
+      "kappa_3d": 1.6836,
+      "effective_rank": 2.7723,
+      "heldout_probes_ui_r2": 0.9519,
+      "heldout_fem_r2": 0.9702,
+      "heldout_inverse_r2": 0.9627,
+      "clean_npz": "6pad_bipolar_tree_balanced__clean.npz",
+      "clean_meta": "6pad_bipolar_tree_balanced__clean_metadata.json",
+      "slips_npz": "6pad_bipolar_tree_balanced__slips.npz",
+      "slips_meta": "6pad_bipolar_tree_balanced__slips_metadata.json",
+      "slip_scenarios": [
+        "sup_0.5cm",
+        "inf_0.5cm",
+        "sup_1.0cm",
+        "inf_1.0cm",
+        "circ_left_1.0cm",
+        "circ_right_1.0cm"
+      ]
+    },
+    "baseline_subpec4_shared_ref": {
+      "n_pads": 4,
+      "n_channels": 3,
+      "channel_names": [
+        "E2-E1",
+        "E3-E1",
+        "E4-E1"
+      ],
+      "kappa_3d": 6.9073,
+      "effective_rank": 1.43,
+      "heldout_probes_ui_r2": 0.9142,
+      "heldout_fem_r2": 0.9607,
+      "heldout_inverse_r2": 0.8267,
+      "clean_npz": "baseline_subpec4_shared_ref__clean.npz",
+      "clean_meta": "baseline_subpec4_shared_ref__clean_metadata.json",
+      "slips_npz": "baseline_subpec4_shared_ref__slips.npz",
+      "slips_meta": "baseline_subpec4_shared_ref__slips_metadata.json",
+      "slip_scenarios": [
+        "sup_0.5cm",
+        "inf_0.5cm",
+        "sup_1.0cm",
+        "inf_1.0cm",
+        "circ_left_1.0cm",
+        "circ_right_1.0cm"
+      ]
+    }
+  },
+  "external_stress_npz": "external_cross_anatomy_stress.npz",
+  "external_stress_meta": "external_cross_anatomy_stress_metadata.json",
+  "sha256": {
+    "4pad_bipolar_tree_balanced__clean.npz": "3d7de3d8ced6bf7de118cc73277fd229fc7db0fc00a4cf949c180d3348083325",
+    "4pad_bipolar_tree_balanced__clean_T_fem_12.csv": "ae4d7f3103103386be53918e38f9cc2670cb05f8593afce0bb9652730e2d484a",
+    "4pad_bipolar_tree_balanced__clean_T_fem_8.csv": "257e173774205e3cb0f28297b31fba36d7693552f5bffa5e23142c12aedc264e",
+    "4pad_bipolar_tree_balanced__clean_T_probes_loro_8.csv": "4f39bc44f4e9cdfd6a8ad1e6b0d499204fe3947c6aa539c6df3ee79f4c3d7055",
+    "4pad_bipolar_tree_balanced__clean_T_probes_ui_12.csv": "b347699b0993873c26fdda8ecadbc497b5c7e0908f3785dcb7edff7722770718",
+    "4pad_bipolar_tree_balanced__clean_T_probes_ui_8.csv": "dec4046dd999ff72f5226275612b2a2ae3eae9cab3734c92e074f450cdd00c46",
+    "4pad_bipolar_tree_balanced__clean_metadata.json": "b3af5aa0260a357619f7d7f12dd2b7382b81c9280035eb242eff22605a670c4d",
+    "4pad_bipolar_tree_balanced__slips.npz": "98699194146ea9c55c0a30b3cfe9c4c54d7ad5237be13d28a50ec6492e9a90e3",
+    "4pad_bipolar_tree_balanced__slips_metadata.json": "bf13a6577bdc8f86593a0c892b7c8d695c8fe4244096bb25647ac23e3a943c7b",
+    "5pad_bipolar_tree_balanced__clean.npz": "91adb1e138994449bd2598763b6f221cdcfab3dee7bf5475562c5bb2104fd5b1",
+    "5pad_bipolar_tree_balanced__clean_T_fem_12.csv": "c85f87486d3cc95839b270eda658d1433a7babc240b3f47650dfcd774bc120ff",
+    "5pad_bipolar_tree_balanced__clean_T_fem_8.csv": "a15ea63c56478a0f708590a36d89ed4010627bb804647db9640cee381e393e6f",
+    "5pad_bipolar_tree_balanced__clean_T_probes_loro_8.csv": "bd142ff12f35f46a8adfb3e107559e3ffa731c016e2a0db258aaab952f367be6",
+    "5pad_bipolar_tree_balanced__clean_T_probes_ui_12.csv": "e7deb51fb2252995fa28e411c7ac6a6497ef959cb5c7f6b48f90c35d97314cf9",
+    "5pad_bipolar_tree_balanced__clean_T_probes_ui_8.csv": "9ec685764187089a5f98fabbf498c977d421560939436dea0c671fe20b945400",
+    "5pad_bipolar_tree_balanced__clean_metadata.json": "6a2dab32af0e833f0d0a9dcfd74d115e5efcf2eb665e96d41ce1c9a52de4dac0",
+    "5pad_bipolar_tree_balanced__slips.npz": "12a576a1511b3907635da08956b232fdf720c3b345137a17289ccd33048d7eb2",
+    "5pad_bipolar_tree_balanced__slips_metadata.json": "3ca47571fa43458d59ce078fcc48d5a9c76aa73e3e43f3c14b8d1109d0cb700c",
+    "5pad_bipolar_tree_compact_anterior__clean.npz": "b3ab08633be53087e4ca91b5a854d936d4489a0f3e5e66f063d1dd9209f0b1da",
+    "5pad_bipolar_tree_compact_anterior__clean_T_fem_12.csv": "f3b616f76d35a5d2516470b8d096f85987d17ba8e7228cfa2fbfa50e9e88a7f3",
+    "5pad_bipolar_tree_compact_anterior__clean_T_fem_8.csv": "ca03e6c6f66f324fd180c9d920d400a8722ab11bdd68c517272db86b29c4d239",
+    "5pad_bipolar_tree_compact_anterior__clean_T_probes_loro_8.csv": "f29645b70de205bd49af676412dc963f9688479b21d817c729c82c3838a197c1",
+    "5pad_bipolar_tree_compact_anterior__clean_T_probes_ui_12.csv": "a3bd5bd238bc464980751c60296d1d8eb4afd1f44c32743fee8807c250aaa631",
+    "5pad_bipolar_tree_compact_anterior__clean_T_probes_ui_8.csv": "fec290a52e42bac641c7f39bdc2e87e1cb90f9509283ee37f4bad9ef1eed4564",
+    "5pad_bipolar_tree_compact_anterior__clean_metadata.json": "56bc79182ec78f2acb592d7c309e03d7c9a91f5a2a006367631a5589be15f50f",
+    "5pad_bipolar_tree_compact_anterior__slips.npz": "9242f7893cf99b7fecef8772ed3d98909b1a8802151568bca9528590eed82fdf",
+    "5pad_bipolar_tree_compact_anterior__slips_metadata.json": "fae5a94704e5daf7c6c4cc77b5a956e4fea8a5d484a0e529a5c065afc9b93afe",
+    "6pad_bipolar_tree_balanced__clean.npz": "e1f37b968667d69122d582fb231cf7c853bbc15d4b451a5bcb1fd2445f29f648",
+    "6pad_bipolar_tree_balanced__clean_T_fem_12.csv": "bb3ff99dc50bb0c782c3094c2e2ee17cd9d2de50b13945e4f3148a02b13d4e12",
+    "6pad_bipolar_tree_balanced__clean_T_fem_8.csv": "4c3236abadea2eaeb20c58792f16a2c2fc077bf22d920c611dc9ec525e75affe",
+    "6pad_bipolar_tree_balanced__clean_T_probes_loro_8.csv": "4d7f3a06fd7bcdbb4d39a09beb923aca41cd793f9585871f85f984efae20b97a",
+    "6pad_bipolar_tree_balanced__clean_T_probes_ui_12.csv": "640de8e895a10745565505734c28588b1bbcc7d3838fbf657cb2de55e6ae3c68",
+    "6pad_bipolar_tree_balanced__clean_T_probes_ui_8.csv": "cd7725bb6840410607935684bdefdda940be1c69c110fc87a1c692561e926b92",
+    "6pad_bipolar_tree_balanced__clean_metadata.json": "4b91839c880ee56ccac609ae187434edad51a389efe555ebfcac7c867d640e24",
+    "6pad_bipolar_tree_balanced__slips.npz": "98ff781dbfc389dc0f6d1c9385f8a4596dd23475fa39ccbec371cd32fdc3476c",
+    "6pad_bipolar_tree_balanced__slips_metadata.json": "011055a44659d90b0c11f71c417306eed3a36464e23d658de5e3c0c45950fcba",
+    "baseline_subpec4_shared_ref__clean.npz": "cd653f2bc86f319dc758fb04df0c19a7afb1e288a59881a8b69d5bf6b47c8152",
+    "baseline_subpec4_shared_ref__clean_T_fem_12.csv": "415b89f31f4d771fc4348d10e88970ba2505a9e9d467c5b0cd1fc9ddb9530354",
+    "baseline_subpec4_shared_ref__clean_T_fem_8.csv": "ed3a0d0deba8d9b2ece21434b113bfbe1d5b9a1f68576b25176ec8f5e0093596",
+    "baseline_subpec4_shared_ref__clean_T_probes_loro_8.csv": "9806e38b3f4e516855dc6105e33fd063e150e6c34b2a320c087a1e2624efea85",
+    "baseline_subpec4_shared_ref__clean_T_probes_ui_12.csv": "e5fa6cdb195b3dcc3c1fe12f1c208e9aba2ea9d56b0e84cdb00127e8b876a8fa",
+    "baseline_subpec4_shared_ref__clean_T_probes_ui_8.csv": "86eed4578b75ad2adec5406f82d128e56f4c56c142f54b9fd9367027b3f4b718",
+    "baseline_subpec4_shared_ref__clean_metadata.json": "537f475cde3862b549630d106e6e12642e496029816a10d5ad87e0868d9778c6",
+    "baseline_subpec4_shared_ref__slips.npz": "ffa2ad458fde010ffa7a4240e8318f1ad8950b06cc71964396d24626cde2501f",
+    "baseline_subpec4_shared_ref__slips_metadata.json": "8599b19ff239e3a58bf63f33e6382b93aaab3fc4d90afbae0cf992be2b27ee38",
+    "external_cross_anatomy_stress.npz": "837aa12ba49d444a7aff04d23b0e0a35bb1205708e237e0d41770c20b22fbee9",
+    "external_cross_anatomy_stress_metadata.json": "857d22993c8536beaed01d856e7d38cb8e5b3a02e98ce4b0413cad86c773d301"
+  }
+}

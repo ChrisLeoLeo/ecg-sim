@@ -1,5 +1,5 @@
 === Step 3 Clinical Transfer & 3D Orthogonality Report ===
-Total runtime: 569.15 s
+Total runtime: 776.74 s
 Ischemia severity check (V3 ST shift at 0.25s): full=0.875 mV, mild(0.25)=0.219 mV, ratio=0.250
 
 Layout A (layout_a_flat_horizontal): kappa_3D=83.13, kappa_2D=1.89, eff_rank=1.691

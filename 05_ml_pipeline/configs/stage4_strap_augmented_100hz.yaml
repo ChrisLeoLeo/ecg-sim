@@ -1,0 +1,42 @@
+# Stage 4: Physics-Augmented Strap Training (Slips + SO(3) Tilt + Gain + Per-Pad NSTDB Noise)
+defaults:
+  fs: 100
+  task: superdiagnostic
+  arch: xresnet1d18
+  layout_id: 5pad_bipolar_tree_balanced
+  matrix_key: T_probes_ui_8
+  normalization: train_channel_zscore
+  epochs: 45
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 0.01
+  dropout: 0.5
+  seeds: [42, 43, 44]
+  num_workers: 4
+
+reference_experiment: arm_a_clinical_8lead
+stress_eval_experiments:
+  - arm_b_clean
+  - arm_b_physics_augmented
+
+experiments:
+  - name: arm_a_clinical_8lead
+    arm: clinical_8
+    augment:
+      enabled: false
+  - name: arm_b_clean
+    arm: strap
+    augment:
+      enabled: false
+  - name: arm_b_physics_augmented
+    arm: strap
+    augment:
+      enabled: true
+      slip_prob: 0.7
+      tilt_prob: 0.7
+      max_tilt_deg: 12.0
+      gain_prob: 0.8
+      gain_range: [0.65, 1.45]
+      noise_prob: 0.75
+      snr_db_range: [6.0, 24.0]
+      noise_mode: per_pad

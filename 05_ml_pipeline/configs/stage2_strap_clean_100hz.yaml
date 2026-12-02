@@ -1,0 +1,53 @@
+# Stage 2: Clean Layout & T_probes,8 Transfer Ceiling on PTB-XL (100 Hz)
+defaults:
+  fs: 100
+  task: superdiagnostic
+  arch: xresnet1d18
+  layout_id: 5pad_bipolar_tree_balanced
+  matrix_key: T_probes_ui_8
+  inverse_matrix_key: T_probes_strap_to_8
+  normalization: train_channel_zscore
+  epochs: 40
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 0.01
+  dropout: 0.5
+  seeds: [42, 43, 44]
+  num_workers: 4
+  augment:
+    enabled: false
+
+reference_experiment: arm_a_clinical_8lead
+stress_eval_experiments:
+  - arm_b_5pad_bipolar_probes_ui
+
+experiments:
+  - name: arm_a_clinical_8lead
+    arm: clinical_8
+  - name: arm_b_5pad_bipolar_probes_ui
+    arm: strap
+  - name: arm_b_5pad_bipolar_fem_8
+    arm: strap
+    matrix_key: T_fem_8
+  - name: arm_c2_reconstructed_8_retrained
+    arm: reconstructed_8
+  - name: arm_d_best_strap_ch_e4_e2
+    arm: best_strap_ch
+  - name: arm_b_shared_rms_norm_ablation
+    arm: strap
+    normalization: recording_shared_rms
+  - name: arm_b_inception1d_crosscheck
+    arm: strap
+    arch: inception1d
+  - name: comp_5pad_compact_anterior
+    arm: strap
+    layout_id: 5pad_bipolar_tree_compact_anterior
+  - name: comp_4pad_bipolar_tree
+    arm: strap
+    layout_id: 4pad_bipolar_tree_balanced
+  - name: comp_6pad_bipolar_tree
+    arm: strap
+    layout_id: 6pad_bipolar_tree_balanced
+  - name: comp_legacy_subpec4_sternum
+    arm: strap
+    layout_id: baseline_subpec4_shared_ref

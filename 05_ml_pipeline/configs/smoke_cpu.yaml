@@ -1,0 +1,40 @@
+# Fast Local CPU Smoke Test Config (Synthetic PTB-XL Mock, 2 Epochs)
+defaults:
+  fs: 100
+  task: superdiagnostic
+  arch: xresnet1d18
+  layout_id: 5pad_bipolar_tree_balanced
+  matrix_key: T_probes_ui_8
+  normalization: train_channel_zscore
+  epochs: 2
+  batch_size: 16
+  lr: 0.002
+  weight_decay: 0.01
+  dropout: 0.2
+  seeds: [42]
+  num_workers: 0
+  use_synthetic_mock: true
+  mock_records: 80
+  n_boot: 50
+
+reference_experiment: smoke_arm_a_clinical_8
+stress_eval_experiments:
+  - smoke_arm_b_5pad_strap
+
+experiments:
+  - name: smoke_arm_a_clinical_8
+    arm: clinical_8
+    augment:
+      enabled: false
+  - name: smoke_arm_b_5pad_strap
+    arm: strap
+    augment:
+      enabled: true
+      slip_prob: 0.5
+      tilt_prob: 0.5
+      max_tilt_deg: 10.0
+      gain_prob: 0.5
+      gain_range: [0.7, 1.4]
+      noise_prob: 0.5
+      snr_db_range: [10.0, 20.0]
+      noise_mode: per_pad

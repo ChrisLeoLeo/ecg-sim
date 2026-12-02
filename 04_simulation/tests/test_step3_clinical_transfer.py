@@ -354,8 +354,17 @@ def test_step3_clinical_transfer_bridge_and_exports() -> None:
     for k_ho, r2_val in res_b.per_pathology_heldout_r2.items():
         assert r2_val > 0.85, f"Held-out pathology {k_ho} forward R2 too low: {r2_val:.4f}"
 
-    # Verify algebraic 12-lead consistency: T_fem_12 @ M_8_to_12 == T_fem_8
+    # Verify algebraic 12-lead consistency: T_fem_12 @ M_8_to_12 == T_fem_8 & T_probes_ui_8
     np.testing.assert_allclose(res_b.T_fem_12 @ EXPAND_8_TO_12_MATRIX, res_b.T_fem_8, atol=1e-12)
+    assert res_b.T_probes_ui_8.shape == (3, 8)
+    assert res_b.T_probes_loro_8.shape == (3, 8)
+    assert res_b.T_probes_strap_to_8.shape == (8, 3)
+    np.testing.assert_allclose(
+        res_b.T_probes_ui_12 @ EXPAND_8_TO_12_MATRIX, res_b.T_probes_ui_8, atol=1e-12
+    )
+    assert res_b.heldout_probes_ui_r2 > 0.85, (
+        f"Expected T_probes_ui_8 heldout R2 > 0.85, got {res_b.heldout_probes_ui_r2:.4f}"
+    )
 
     # 5. Verify regional sensitivity & attribution sum to 100% and anterior dominance
     np.testing.assert_allclose(res_b.S_geo_pct.sum(axis=1), 100.0, atol=1e-9)
@@ -420,8 +429,13 @@ def test_step3_clinical_transfer_bridge_and_exports() -> None:
     assert slip_meta["is_perturbed"] is True
     with np.load(clean_files["npz"], allow_pickle=False) as clean_npz:
         assert all("slip" not in k for k in clean_npz.files)
+        for req_key in ("T_probes_ui_8", "T_probes_loro_8", "T_probes_strap_to_8", "L_12_reg"):
+            assert req_key in clean_npz.files
+    assert clean_files["csv_probes_ui_8"].exists()
+    assert clean_files["csv_probes_loro_8"].exists()
     with np.load(slip_files["npz"], allow_pickle=False) as slip_npz:
         assert any("sup_0.5cm" in k for k in slip_npz.files)
+        assert "sup_0.5cm__T_probes_ui_8" in slip_npz.files
     assert stress_path.exists()
 
     # 8. Visual comparison plot + detailed text report

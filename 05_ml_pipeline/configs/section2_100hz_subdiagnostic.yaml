@@ -1,0 +1,30 @@
+# Section 2 (100 Hz, 3 seeds): subdiagnostic (23 fine regional/conduction/hypertrophy subclasses)
+defaults:
+  fs: 100
+  task: subdiagnostic
+  arch: xresnet1d18
+  layout_id: 5pad_bipolar_tree_balanced
+  matrix_key: T_probes_ui_8
+  inverse_matrix_key: T_probes_strap_to_8
+  normalization: train_channel_zscore
+  epochs: 40
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 0.01
+  dropout: 0.5
+  seeds: [42, 43, 44]
+  num_workers: 4
+
+reference_experiment: arm_a_clinical_8lead
+stress_eval_experiments:
+  - arm_b_5pad_bipolar_probes_ui
+
+experiments:
+  - name: arm_a_clinical_8lead
+    arm: clinical_8
+    augment:
+      enabled: false
+  - name: arm_b_5pad_bipolar_probes_ui
+    arm: strap
+    augment:
+      enabled: false

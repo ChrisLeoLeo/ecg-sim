@@ -9,6 +9,7 @@ Quick orientation for AI agents and contributors working in this repository.
 2. **Google Compute Engine (GCE) — Heavy Offline & Automated Workloads:**
    - Cloud VM compute (scalable beyond laptop RAM/CPU) is available for heavy offline jobs, automated test sweeps, denser meshes (e.g., `25M`-tet KIT `Torso.vtu`), multi-torso / morphed-FEM ensembles, `openCARP` checks, and ML training.
    - Personal SSH/IP/project commands live in the gitignored `LOCAL_GCP_VM_GUIDE.md` (if present on a contributor's machine); never commit secrets or host details.
+   - **Security & Firewall Guardrail:** Never open Jupyter, TensorBoard, or other web-UI firewall ports to the public internet; always bind services to `127.0.0.1` on the VM and tunnel via `ssh -L <local_port>:127.0.0.1:<remote_port> <ssh_alias>`.
 3. **Microcontroller Deployment Target (Edge AI):**
    - Tight SRAM/Flash/power limits apply **only to the deployed on-device wearable inference model**, never to offline transfer-matrix fitting, FEM solves, or cloud training.
 
@@ -21,3 +22,5 @@ Quick orientation for AI agents and contributors working in this repository.
 - [04_simulation/HOW_IT_WORKS.md](04_simulation/HOW_IT_WORKS.md) — 3D P1-FEM physics, Helmholtz reciprocity, and baseline transfer matrices.
 - [04_simulation/VALIDATION_REPORT.md](04_simulation/VALIDATION_REPORT.md) — Full 4-pillar numerical & external BSPM validation results.
 - [04_simulation/METRICS_GUIDE.md](04_simulation/METRICS_GUIDE.md) — $\kappa_{3D}$, effective rank, $(X, Y, Z)$ shares, $R^2$, NRMSE, and regional heatmap definitions.
+- [04_simulation/tests/strap_layout_optimization/README.md](04_simulation/tests/strap_layout_optimization/README.md) — Sub-pectoral layout optimization & `5pad_bipolar_tree_balanced` selection.
+- [05_ml_pipeline/README.md](05_ml_pipeline/README.md), [05_ml_pipeline/ARCHITECTURE_AND_PROTOCOL.md](05_ml_pipeline/ARCHITECTURE_AND_PROTOCOL.md) & [05_ml_pipeline/VALIDATION_RESULTS.md](05_ml_pipeline/VALIDATION_RESULTS.md) — Phase 2 `PTB-XL` PyTorch validation of `5pad_bipolar_tree_balanced` + `T_probes,8` and empirical results.

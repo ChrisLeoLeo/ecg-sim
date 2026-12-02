@@ -1,0 +1,173 @@
+{
+  "is_perturbed": true,
+  "scenarios": [
+    {
+      "scenario_name": "sup_0.5cm",
+      "direction": "superior",
+      "requested_shift_cm": 0.5,
+      "actual_mean_shift_cm": 0.6958624156137571,
+      "actual_shifts_cm": [
+        0.5725247236440525,
+        0.8232855076593378,
+        0.6561925350388911,
+        0.8715840421887568,
+        0.6932643057197042,
+        0.5583233794318003
+      ],
+      "electrode_node_ids": [
+        50,
+        4616,
+        8971,
+        9722,
+        8741,
+        3274
+      ],
+      "heldout_forward_r2": 0.972652169995945,
+      "heldout_probes_ui_r2": 0.9562554940477866,
+      "waveform_nrmse_vs_clean": 0.08888939855019559,
+      "waveform_corr_vs_clean": 0.9981613791632711,
+      "matrix_rel_diff_vs_clean": 0.17920430501249615,
+      "probes_matrix_rel_diff_vs_clean": 0.10029870479270077
+    },
+    {
+      "scenario_name": "inf_0.5cm",
+      "direction": "inferior",
+      "requested_shift_cm": 0.5,
+      "actual_mean_shift_cm": 0.6426986045239239,
+      "actual_shifts_cm": [
+        0.5772970662029341,
+        0.772612253782013,
+        0.6160959054417235,
+        0.7328119037235953,
+        0.572045250424413,
+        0.5853292475688643
+      ],
+      "electrode_node_ids": [
+        1592,
+        4615,
+        6312,
+        9724,
+        12039,
+        3264
+      ],
+      "heldout_forward_r2": 0.966161994075311,
+      "heldout_probes_ui_r2": 0.9453319417493032,
+      "waveform_nrmse_vs_clean": 0.09011945507485256,
+      "waveform_corr_vs_clean": 0.9980029889980664,
+      "matrix_rel_diff_vs_clean": 0.11228111933478534,
+      "probes_matrix_rel_diff_vs_clean": 0.0997401466291879
+    },
+    {
+      "scenario_name": "sup_1.0cm",
+      "direction": "superior",
+      "requested_shift_cm": 1.0,
+      "actual_mean_shift_cm": 0.9472166069396423,
+      "actual_shifts_cm": [
+        1.0384818791303323,
+        0.8232855076593378,
+        0.6561925350388911,
+        0.8715840421887568,
+        1.1878707944730604,
+        1.105884883147475
+      ],
+      "electrode_node_ids": [
+        53,
+        4616,
+        8971,
+        9722,
+        8740,
+        2935
+      ],
+      "heldout_forward_r2": 0.9717974833140883,
+      "heldout_probes_ui_r2": 0.9526842599900576,
+      "waveform_nrmse_vs_clean": 0.11310754734393068,
+      "waveform_corr_vs_clean": 0.9957988051712481,
+      "matrix_rel_diff_vs_clean": 0.20126963752411275,
+      "probes_matrix_rel_diff_vs_clean": 0.13442025425111553
+    },
+    {
+      "scenario_name": "inf_1.0cm",
+      "direction": "inferior",
+      "requested_shift_cm": 1.0,
+      "actual_mean_shift_cm": 1.1018488572241187,
+      "actual_shifts_cm": [
+        1.1862193048438208,
+        0.772612253782013,
+        1.220790729321327,
+        1.1415588998151107,
+        1.1181269184108227,
+        1.171785037171618
+      ],
+      "electrode_node_ids": [
+        1593,
+        4615,
+        6303,
+        14013,
+        12037,
+        3269
+      ],
+      "heldout_forward_r2": 0.9627440653121886,
+      "heldout_probes_ui_r2": 0.9416855265787851,
+      "waveform_nrmse_vs_clean": 0.15559202775460343,
+      "waveform_corr_vs_clean": 0.9943430147583507,
+      "matrix_rel_diff_vs_clean": 0.15698542043872046,
+      "probes_matrix_rel_diff_vs_clean": 0.17004502788563033
+    },
+    {
+      "scenario_name": "circ_left_1.0cm",
+      "direction": "circumferential_left",
+      "requested_shift_cm": 1.0,
+      "actual_mean_shift_cm": 0.7759112089276283,
+      "actual_shifts_cm": [
+        0.7019876853488758,
+        0.7974842632873878,
+        0.7016206974056329,
+        0.8021907320247389,
+        0.6811300176080466,
+        0.971053857891088
+      ],
+      "electrode_node_ids": [
+        237,
+        17865,
+        6736,
+        10750,
+        11879,
+        3273
+      ],
+      "heldout_forward_r2": 0.9702456190374373,
+      "heldout_probes_ui_r2": 0.9542216221442539,
+      "waveform_nrmse_vs_clean": 0.07350434227757921,
+      "waveform_corr_vs_clean": 0.9974190598901695,
+      "matrix_rel_diff_vs_clean": 0.18038946850591578,
+      "probes_matrix_rel_diff_vs_clean": 0.09675875356755306
+    },
+    {
+      "scenario_name": "circ_right_1.0cm",
+      "direction": "circumferential_right",
+      "requested_shift_cm": 1.0,
+      "actual_mean_shift_cm": 1.024630579566555,
+      "actual_shifts_cm": [
+        1.2175177958751562,
+        0.8192084860956381,
+        0.7187488836922777,
+        1.2313989331188282,
+        1.13896752954991,
+        1.0219418490675198
+      ],
+      "electrode_node_ids": [
+        59,
+        4610,
+        6313,
+        6057,
+        13769,
+        3261
+      ],
+      "heldout_forward_r2": 0.969480320842406,
+      "heldout_probes_ui_r2": 0.9486692424647039,
+      "waveform_nrmse_vs_clean": 0.09786388251390145,
+      "waveform_corr_vs_clean": 0.995358590950563,
+      "matrix_rel_diff_vs_clean": 0.16380967365262752,
+      "probes_matrix_rel_diff_vs_clean": 0.13059168899395499
+    }
+  ]
+}

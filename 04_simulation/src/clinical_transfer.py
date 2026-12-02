@@ -60,6 +60,8 @@ EXPAND_8_TO_12_MATRIX: np.ndarray = np.array(
     dtype=np.float64,
 )
 
+DEFAULT_PROBES_UI_ALPHA: float = 1e-2
+
 DEFAULT_TRAIN_PATHOLOGIES: Tuple[str, ...] = (
     "normal",
     "ischemia_anterior",
@@ -144,6 +146,7 @@ class TransferBridgeResult:
     L_12_vent: np.ndarray                   # (12, 3)
     L_strap_reg: np.ndarray                 # (K, 10, 3)
     L_strap_reg_rms: np.ndarray             # (K, 10)
+    L_12_reg: np.ndarray                    # (12, 10, 3)
 
     orthogonality: OrthogonalityMetrics
     S_geo_pct: np.ndarray                   # (K, 10) proximity sensitivity %
@@ -156,8 +159,16 @@ class TransferBridgeResult:
     T_fem_12: np.ndarray                    # (K, 12)
     T_strap_to_8: np.ndarray                # (8, K)
     T_strap_to_12: np.ndarray               # (12, K)
+    T_probes_ui_8: np.ndarray               # (K, 8) probes-only alpha=1e-2
+    T_probes_ui_12: np.ndarray              # (K, 12)
+    T_probes_loro_8: np.ndarray             # (K, 8) probes-only LORO-CV
+    T_probes_loro_12: np.ndarray            # (K, 12)
+    T_probes_strap_to_8: np.ndarray         # (8, K) probes-only inverse alpha=1e-2
+    T_probes_strap_to_12: np.ndarray        # (12, K)
     selected_ridge_alpha: float
     selected_inv_ridge_alpha: float
+    probes_ui_alpha: float
+    selected_probes_loro_alpha: float
 
     train_forward_r2: float
     train_forward_nrmse: float
@@ -167,7 +178,14 @@ class TransferBridgeResult:
     heldout_dipole_nrmse: float
     heldout_inverse_r2: float
     heldout_inverse_nrmse: float
+    heldout_probes_ui_r2: float
+    heldout_probes_ui_nrmse: float
+    heldout_probes_loro_r2: float
+    heldout_probes_loro_nrmse: float
+    heldout_probes_inverse_r2: float
+    heldout_probes_inverse_nrmse: float
     per_pathology_heldout_r2: Dict[str, float] = field(default_factory=dict)
+    per_pathology_heldout_probes_ui_r2: Dict[str, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -185,10 +203,16 @@ class SlipPerturbationVariant:
     T_fem_8: np.ndarray                     # (K, 8)
     T_fem_12: np.ndarray                    # (K, 12)
     T_strap_to_8: np.ndarray                # (8, K)
+    T_probes_ui_8: np.ndarray               # (K, 8)
+    T_probes_ui_12: np.ndarray              # (K, 12)
+    T_probes_loro_8: np.ndarray             # (K, 8)
+    T_probes_strap_to_8: np.ndarray         # (8, K)
     heldout_forward_r2: float
+    heldout_probes_ui_r2: float
     waveform_nrmse_vs_clean: float
     waveform_corr_vs_clean: float
     matrix_rel_diff_vs_clean: float
+    probes_matrix_rel_diff_vs_clean: float
 
 
 def snap_points_to_skin_nodes(
@@ -720,6 +744,45 @@ def _evaluate_prediction_metrics(
     return r2, nrmse
 
 
+def fit_probes_only_transfer(
+    L_in_reg: np.ndarray,
+    L_out_reg: np.ndarray,
+    alpha_ui: float = DEFAULT_PROBES_UI_ALPHA,
+    alpha_grid: Tuple[float, ...] = (1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2),
+) -> Tuple[np.ndarray, np.ndarray, float]:
+    """Fit geometry-only Ridge transfer matrices exclusively on the 30 regional dipole probes.
+
+    Returns ``(T_probes_ui, T_probes_loro, selected_loro_alpha)`` where ``T_probes_ui`` uses
+    fixed damping ``alpha_ui`` (default ``1e-2``) and ``T_probes_loro`` selects ``alpha`` via
+    10-region Leave-One-Region-Out cross-validation.
+    """
+    n_reg = L_in_reg.shape[1]
+    best_alpha = alpha_grid[min(2, len(alpha_grid) - 1)]
+    best_mse = float("inf")
+    if n_reg >= 2:
+        for alpha in alpha_grid:
+            sq = 0.0
+            cnt = 0
+            for hold in range(n_reg):
+                keep = [r for r in range(n_reg) if r != hold]
+                X_tr = L_in_reg[:, keep, :].reshape(L_in_reg.shape[0], -1)
+                Y_tr = L_out_reg[:, keep, :].reshape(L_out_reg.shape[0], -1)
+                T_cv = _solve_ridge(X_tr, Y_tr, alpha)
+                err = L_out_reg[:, hold, :] - (T_cv @ L_in_reg[:, hold, :])
+                sq += float(np.sum(err * err))
+                cnt += err.size
+            mse = sq / max(cnt, 1)
+            if mse < best_mse:
+                best_mse = mse
+                best_alpha = float(alpha)
+
+    X_all = L_in_reg.reshape(L_in_reg.shape[0], -1)
+    Y_all = L_out_reg.reshape(L_out_reg.shape[0], -1)
+    T_probes_ui = _solve_ridge(X_all, Y_all, float(alpha_ui))
+    T_probes_loro = _solve_ridge(X_all, Y_all, float(best_alpha))
+    return T_probes_ui, T_probes_loro, float(best_alpha)
+
+
 def _fit_ridge_with_loo_cv(
     X_beats: Sequence[np.ndarray],
     Y_beats: Sequence[np.ndarray],
@@ -828,6 +891,14 @@ def fit_clinical_transfer_matrices(
     )
     T_strap_to_12 = EXPAND_8_TO_12_MATRIX @ T_strap_to_8
 
+    T_probes_ui_8, T_probes_loro_8, alpha_probes_loro = fit_probes_only_transfer(
+        L_8_reg, L_strap_reg, alpha_ui=DEFAULT_PROBES_UI_ALPHA
+    )
+    T_probes_ui_12 = T_probes_ui_8 @ S_12_to_8
+    T_probes_loro_12 = T_probes_loro_8 @ S_12_to_8
+    T_probes_strap_to_8 = _solve_ridge(Y_probes_strap, X_probes_8, DEFAULT_PROBES_UI_ALPHA)
+    T_probes_strap_to_12 = EXPAND_8_TO_12_MATRIX @ T_probes_strap_to_8
+
     X_tr_all = np.hstack(X_train_beats)
     Y_tr_all = np.hstack(Y_train_beats)
     tr_r2, tr_nrmse = _evaluate_prediction_metrics(Y_tr_all, T_fem_8 @ X_tr_all)
@@ -840,11 +911,17 @@ def fit_clinical_transfer_matrices(
     ho_r2, ho_nrmse = _evaluate_prediction_metrics(Y_ho_all, T_fem_8 @ X_ho_all)
     ho_dip_r2, ho_dip_nrmse = _evaluate_prediction_metrics(Y_ho_all, T_dipole_8 @ X_ho_all)
     ho_inv_r2, ho_inv_nrmse = _evaluate_prediction_metrics(X_ho_all, T_strap_to_8 @ Y_ho_all)
+    ho_pui_r2, ho_pui_nrmse = _evaluate_prediction_metrics(Y_ho_all, T_probes_ui_8 @ X_ho_all)
+    ho_ploro_r2, ho_ploro_nrmse = _evaluate_prediction_metrics(Y_ho_all, T_probes_loro_8 @ X_ho_all)
+    ho_pinv_r2, ho_pinv_nrmse = _evaluate_prediction_metrics(X_ho_all, T_probes_strap_to_8 @ Y_ho_all)
 
     per_path_ho: Dict[str, float] = {}
+    per_path_ho_probes: Dict[str, float] = {}
     for k, xk, yk in zip(heldout_keys, X_ho_beats, Y_ho_beats):
         r2_k, _ = _evaluate_prediction_metrics(yk, T_fem_8 @ xk)
         per_path_ho[k] = float(r2_k)
+        r2_pk, _ = _evaluate_prediction_metrics(yk, T_probes_ui_8 @ xk)
+        per_path_ho_probes[k] = float(r2_pk)
 
     lead_corr = _compute_clinical_lead_correlations(
         Y_train_beats, [std12_waveforms_mv[k] for k in train_keys]
@@ -863,6 +940,7 @@ def fit_clinical_transfer_matrices(
         L_12_vent=L_12_vent,
         L_strap_reg=L_strap_reg,
         L_strap_reg_rms=L_strap_reg_rms,
+        L_12_reg=np.asarray(L_12_reg, dtype=np.float64),
         orthogonality=orth,
         S_geo_pct=S_geo_pct,
         A_energy_pct=A_energy_pct,
@@ -873,8 +951,16 @@ def fit_clinical_transfer_matrices(
         T_fem_12=T_fem_12,
         T_strap_to_8=T_strap_to_8,
         T_strap_to_12=T_strap_to_12,
+        T_probes_ui_8=T_probes_ui_8,
+        T_probes_ui_12=T_probes_ui_12,
+        T_probes_loro_8=T_probes_loro_8,
+        T_probes_loro_12=T_probes_loro_12,
+        T_probes_strap_to_8=T_probes_strap_to_8,
+        T_probes_strap_to_12=T_probes_strap_to_12,
         selected_ridge_alpha=alpha_fwd,
         selected_inv_ridge_alpha=alpha_inv,
+        probes_ui_alpha=DEFAULT_PROBES_UI_ALPHA,
+        selected_probes_loro_alpha=alpha_probes_loro,
         train_forward_r2=tr_r2,
         train_forward_nrmse=tr_nrmse,
         heldout_forward_r2=ho_r2,
@@ -883,7 +969,14 @@ def fit_clinical_transfer_matrices(
         heldout_dipole_nrmse=ho_dip_nrmse,
         heldout_inverse_r2=ho_inv_r2,
         heldout_inverse_nrmse=ho_inv_nrmse,
+        heldout_probes_ui_r2=ho_pui_r2,
+        heldout_probes_ui_nrmse=ho_pui_nrmse,
+        heldout_probes_loro_r2=ho_ploro_r2,
+        heldout_probes_loro_nrmse=ho_ploro_nrmse,
+        heldout_probes_inverse_r2=ho_pinv_r2,
+        heldout_probes_inverse_nrmse=ho_pinv_nrmse,
         per_pathology_heldout_r2=per_path_ho,
+        per_pathology_heldout_probes_ui_r2=per_path_ho_probes,
     )
 
 
@@ -1075,6 +1168,10 @@ def evaluate_slip_variants(
             np.linalg.norm(res_s.T_fem_8 - clean_result.T_fem_8)
             / max(float(np.linalg.norm(clean_result.T_fem_8)), 1e-12)
         )
+        probes_mat_rel = float(
+            np.linalg.norm(res_s.T_probes_ui_8 - clean_result.T_probes_ui_8)
+            / max(float(np.linalg.norm(clean_result.T_probes_ui_8)), 1e-12)
+        )
         variants.append(
             SlipPerturbationVariant(
                 scenario_name=scenario_name,
@@ -1088,10 +1185,16 @@ def evaluate_slip_variants(
                 T_fem_8=res_s.T_fem_8,
                 T_fem_12=res_s.T_fem_12,
                 T_strap_to_8=res_s.T_strap_to_8,
+                T_probes_ui_8=res_s.T_probes_ui_8,
+                T_probes_ui_12=res_s.T_probes_ui_12,
+                T_probes_loro_8=res_s.T_probes_loro_8,
+                T_probes_strap_to_8=res_s.T_probes_strap_to_8,
                 heldout_forward_r2=res_s.heldout_forward_r2,
+                heldout_probes_ui_r2=res_s.heldout_probes_ui_r2,
                 waveform_nrmse_vs_clean=nrmse_clean,
                 waveform_corr_vs_clean=corr_clean,
                 matrix_rel_diff_vs_clean=mat_rel,
+                probes_matrix_rel_diff_vs_clean=probes_mat_rel,
             )
         )
 
@@ -1124,6 +1227,9 @@ def export_clean_transfer(
     npz_path = out / f"{prefix}.npz"
     csv_8_path = out / f"{prefix}_T_fem_8.csv"
     csv_12_path = out / f"{prefix}_T_fem_12.csv"
+    csv_pui_8_path = out / f"{prefix}_T_probes_ui_8.csv"
+    csv_pui_12_path = out / f"{prefix}_T_probes_ui_12.csv"
+    csv_ploro_8_path = out / f"{prefix}_T_probes_loro_8.csv"
     json_path = out / f"{prefix}_metadata.json"
 
     np.savez(
@@ -1134,11 +1240,18 @@ def export_clean_transfer(
         T_dipole_12=result.T_dipole_12,
         T_strap_to_8=result.T_strap_to_8,
         T_strap_to_12=result.T_strap_to_12,
+        T_probes_ui_8=result.T_probes_ui_8,
+        T_probes_ui_12=result.T_probes_ui_12,
+        T_probes_loro_8=result.T_probes_loro_8,
+        T_probes_loro_12=result.T_probes_loro_12,
+        T_probes_strap_to_8=result.T_probes_strap_to_8,
+        T_probes_strap_to_12=result.T_probes_strap_to_12,
         L_strap_vent=result.L_strap_vent,
         L_8_vent=result.L_8_vent,
         L_12_vent=result.L_12_vent,
         L_strap_reg=result.L_strap_reg,
         L_strap_reg_rms=result.L_strap_reg_rms,
+        L_12_reg=result.L_12_reg,
         S_geo_pct=result.S_geo_pct,
         A_energy_pct=result.A_energy_pct,
         clinical_lead_corr=result.clinical_lead_corr,
@@ -1155,6 +1268,15 @@ def export_clean_transfer(
 
     _write_csv_matrix(csv_8_path, result.T_fem_8, result.channel_names, INDEPENDENT_8_LEADS)
     _write_csv_matrix(csv_12_path, result.T_fem_12, result.channel_names, STANDARD_12_LEAD_NAMES)
+    _write_csv_matrix(
+        csv_pui_8_path, result.T_probes_ui_8, result.channel_names, INDEPENDENT_8_LEADS
+    )
+    _write_csv_matrix(
+        csv_pui_12_path, result.T_probes_ui_12, result.channel_names, STANDARD_12_LEAD_NAMES
+    )
+    _write_csv_matrix(
+        csv_ploro_8_path, result.T_probes_loro_8, result.channel_names, INDEPENDENT_8_LEADS
+    )
 
     meta = {
         "is_perturbed": False,
@@ -1166,6 +1288,8 @@ def export_clean_transfer(
         "orthogonality": result.orthogonality.to_dict(),
         "selected_ridge_alpha": float(result.selected_ridge_alpha),
         "selected_inv_ridge_alpha": float(result.selected_inv_ridge_alpha),
+        "probes_ui_alpha": float(result.probes_ui_alpha),
+        "selected_probes_loro_alpha": float(result.selected_probes_loro_alpha),
         "train_forward_r2": float(result.train_forward_r2),
         "train_forward_nrmse": float(result.train_forward_nrmse),
         "heldout_forward_r2": float(result.heldout_forward_r2),
@@ -1174,8 +1298,17 @@ def export_clean_transfer(
         "heldout_dipole_nrmse": float(result.heldout_dipole_nrmse),
         "heldout_inverse_r2": float(result.heldout_inverse_r2),
         "heldout_inverse_nrmse": float(result.heldout_inverse_nrmse),
+        "heldout_probes_ui_r2": float(result.heldout_probes_ui_r2),
+        "heldout_probes_ui_nrmse": float(result.heldout_probes_ui_nrmse),
+        "heldout_probes_loro_r2": float(result.heldout_probes_loro_r2),
+        "heldout_probes_loro_nrmse": float(result.heldout_probes_loro_nrmse),
+        "heldout_probes_inverse_r2": float(result.heldout_probes_inverse_r2),
+        "heldout_probes_inverse_nrmse": float(result.heldout_probes_inverse_nrmse),
         "per_pathology_heldout_r2": {
             k: float(v) for k, v in result.per_pathology_heldout_r2.items()
+        },
+        "per_pathology_heldout_probes_ui_r2": {
+            k: float(v) for k, v in result.per_pathology_heldout_probes_ui_r2.items()
         },
         "heart_region_names": list(HEART_REGION_NAMES),
     }
@@ -1186,6 +1319,9 @@ def export_clean_transfer(
         "npz": npz_path,
         "csv_8": csv_8_path,
         "csv_12": csv_12_path,
+        "csv_probes_ui_8": csv_pui_8_path,
+        "csv_probes_ui_12": csv_pui_12_path,
+        "csv_probes_loro_8": csv_ploro_8_path,
         "json": json_path,
     }
 
@@ -1210,6 +1346,10 @@ def export_slip_perturbations(
         payload[f"{safe}__T_fem_12"] = var.T_fem_12
         payload[f"{safe}__T_dipole_8"] = var.T_dipole_8
         payload[f"{safe}__T_strap_to_8"] = var.T_strap_to_8
+        payload[f"{safe}__T_probes_ui_8"] = var.T_probes_ui_8
+        payload[f"{safe}__T_probes_ui_12"] = var.T_probes_ui_12
+        payload[f"{safe}__T_probes_loro_8"] = var.T_probes_loro_8
+        payload[f"{safe}__T_probes_strap_to_8"] = var.T_probes_strap_to_8
         payload[f"{safe}__electrode_node_ids"] = var.electrode_node_ids
         payload[f"{safe}__electrode_coords_m"] = var.electrode_coords_m
         payload[f"{safe}__actual_shifts_cm"] = var.actual_shifts_cm
@@ -1222,9 +1362,11 @@ def export_slip_perturbations(
                 "actual_shifts_cm": [float(s) for s in var.actual_shifts_cm],
                 "electrode_node_ids": [int(n) for n in var.electrode_node_ids],
                 "heldout_forward_r2": float(var.heldout_forward_r2),
+                "heldout_probes_ui_r2": float(var.heldout_probes_ui_r2),
                 "waveform_nrmse_vs_clean": float(var.waveform_nrmse_vs_clean),
                 "waveform_corr_vs_clean": float(var.waveform_corr_vs_clean),
                 "matrix_rel_diff_vs_clean": float(var.matrix_rel_diff_vs_clean),
+                "probes_matrix_rel_diff_vs_clean": float(var.probes_matrix_rel_diff_vs_clean),
             }
         )
 

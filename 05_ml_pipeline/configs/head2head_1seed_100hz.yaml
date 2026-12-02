@@ -1,0 +1,28 @@
+# Head-to-Head 1-Seed Validation on PTB-XL (100 Hz): Clinical 8-Lead vs. 5pad_bipolar_tree_balanced (T_probes_ui_8)
+defaults:
+  fs: 100
+  task: superdiagnostic
+  arch: xresnet1d18
+  layout_id: 5pad_bipolar_tree_balanced
+  matrix_key: T_probes_ui_8
+  inverse_matrix_key: T_probes_strap_to_8
+  normalization: train_channel_zscore
+  epochs: 40
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 0.01
+  dropout: 0.5
+  seeds: [42]
+  num_workers: 4
+  augment:
+    enabled: false
+
+reference_experiment: arm_a_clinical_8lead
+stress_eval_experiments:
+  - arm_b_5pad_bipolar_probes_ui
+
+experiments:
+  - name: arm_a_clinical_8lead
+    arm: clinical_8
+  - name: arm_b_5pad_bipolar_probes_ui
+    arm: strap

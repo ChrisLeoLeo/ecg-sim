@@ -1,5 +1,10 @@
-# Dedicated local Conda environment
+# Dedicated local Conda environment & ML venv
 .conda_env/
+05_ml_pipeline/.venv_ml/
+05_ml_pipeline/data/
+05_ml_pipeline/checkpoints/
+05_ml_pipeline/results/runs/
+05_ml_pipeline/*.log
 
 # Downloaded large 3D meshes, NSTDB records, and solver caches
 04_simulation/meshes/
@@ -7,6 +12,7 @@
 *.vtu
 *.vtk
 *.npz
+!05_ml_pipeline/transfer_bundles/**/*.npz
 
 # Local desktop and step export bundles (keep reference doc figures/logs)
 04_simulation/logs/desktop_exports/

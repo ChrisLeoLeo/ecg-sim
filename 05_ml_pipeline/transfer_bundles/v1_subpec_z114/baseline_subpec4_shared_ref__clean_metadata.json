@@ -1,0 +1,132 @@
+{
+  "is_perturbed": false,
+  "layout_name": "baseline_subpec4_shared_ref",
+  "referencing_mode": "shared_ref",
+  "electrode_names": [
+    "E1",
+    "E2",
+    "E3",
+    "E4"
+  ],
+  "electrode_node_ids": [
+    6735,
+    6880,
+    14941,
+    4423
+  ],
+  "electrode_coords_m": [
+    [
+      -0.058294273,
+      -0.21863241600000002,
+      1.163363525
+    ],
+    [
+      -0.01278857,
+      -0.217914307,
+      1.120102905
+    ],
+    [
+      0.06544381,
+      -0.217202484,
+      1.1594991460000001
+    ],
+    [
+      0.13032046500000002,
+      -0.178984406,
+      1.141374512
+    ]
+  ],
+  "orthogonality": {
+    "channel_names": [
+      "E2-E1",
+      "E3-E1",
+      "E4-E1"
+    ],
+    "axis_labels": [
+      "X (Left-Right)",
+      "Y (Anterior-Posterior)",
+      "Z (Superior-Inferior)"
+    ],
+    "singular_values_3d": [
+      76.50969050815108,
+      21.927769642179094,
+      11.076716186842116
+    ],
+    "kappa_3d": 6.907253848305324,
+    "kappa_2d": 3.489168837353212,
+    "effective_rank": 1.4299984998911923,
+    "min_axis_rms_ratio": 0.36038672102236713,
+    "axis_l2_norm": {
+      "X (Left-Right)": 71.53549653452221,
+      "Y (Anterior-Posterior)": 25.98643794770949,
+      "Z (Superior-Inferior)": 25.780443032783367
+    },
+    "axis_energy_share": {
+      "X (Left-Right)": 0.7924928597709707,
+      "Y (Anterior-Posterior)": 0.10457928605566508,
+      "Z (Superior-Inferior)": 0.10292785417336414
+    },
+    "axis_max_cosine": {
+      "X (Left-Right)": 0.9676136200847727,
+      "Y (Anterior-Posterior)": 0.5078537793957907,
+      "Z (Superior-Inferior)": 0.7863971254950302
+    },
+    "axis_min_angle_deg": {
+      "X (Left-Right)": 14.621702982734382,
+      "Y (Anterior-Posterior)": 59.47902348176701,
+      "Z (Superior-Inferior)": 38.14991944470276
+    }
+  },
+  "selected_ridge_alpha": 0.0001,
+  "selected_inv_ridge_alpha": 0.01,
+  "probes_ui_alpha": 0.01,
+  "selected_probes_loro_alpha": 0.0001,
+  "train_forward_r2": 0.9890630380707733,
+  "train_forward_nrmse": 0.09713641297559893,
+  "heldout_forward_r2": 0.9606613287717686,
+  "heldout_forward_nrmse": 0.18353069114195347,
+  "heldout_dipole_r2": 0.779925337879419,
+  "heldout_dipole_nrmse": 0.43409409563723084,
+  "heldout_inverse_r2": 0.8267097320786404,
+  "heldout_inverse_nrmse": 0.40454760173625537,
+  "heldout_probes_ui_r2": 0.9141832162679304,
+  "heldout_probes_ui_nrmse": 0.2710721958568872,
+  "heldout_probes_loro_r2": 0.9130200209133835,
+  "heldout_probes_loro_nrmse": 0.2729031234808029,
+  "heldout_probes_inverse_r2": 0.7788411504601026,
+  "heldout_probes_inverse_nrmse": 0.4570194731883954,
+  "per_pathology_heldout_r2": {
+    "ischemia_posterior": 0.9718784438490177,
+    "pvc_lv_inferior": 0.8501544838007298,
+    "long_qt": 0.985486524397015,
+    "afib": 0.9871430087096923,
+    "ischemia_anterior@0.25": 0.9878779716828141
+  },
+  "per_pathology_heldout_probes_ui_r2": {
+    "ischemia_posterior": 0.9237470111467915,
+    "pvc_lv_inferior": 0.8646593502075274,
+    "long_qt": 0.9136937456218965,
+    "afib": 0.9148178151084494,
+    "ischemia_anterior@0.25": 0.936773619423778
+  },
+  "heart_region_names": [
+    "RA",
+    "LA",
+    "Septum",
+    "RVOT",
+    "RV_FreeWall",
+    "LV_Apex",
+    "LV_Anterior",
+    "LV_Lateral",
+    "LV_Inferior",
+    "LV_Posterior"
+  ],
+  "bundle_version": "v1_subpec_z114",
+  "solve_rtol": 1e-09,
+  "n_pads": 4,
+  "n_channels": 3,
+  "ref_mode_source": "shared_ref",
+  "ref_spec": {
+    "ref_idx": 0
+  }
+}
