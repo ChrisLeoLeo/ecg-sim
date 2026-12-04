@@ -14,6 +14,7 @@ BODYPARTS3D_ZENODO_DOI = "10.5281/zenodo.11047831"
 BODYPARTS3D_ZENODO_URL = "https://zenodo.org/api/records/11047831/files/msh.zip/content"
 BODYPARTS3D_MSH_ZIP_MD5 = "3cda5acde69cc447251f5802be1c0f0f"
 BODYPARTS3D_MSH_ZIP_SIZE = 87_813_635
+DEFAULT_HTTP_USER_AGENT = "ecg-sim/1.0 (https://github.com/ChrisLeoLeo/ecg-sim)"
 
 NSTDB_BASE_URL = "https://physionet.org/files/nstdb/1.0.0"
 NSTDB_DEFAULT_RECORDS: Tuple[str, ...] = ("bw", "ma", "em")
@@ -60,7 +61,7 @@ def _download_atomic(
     hasher = hashlib.md5() if expected_md5 is not None else None
 
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_HTTP_USER_AGENT})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             total = int(resp.headers.get("Content-Length", "0") or 0)
             downloaded = 0

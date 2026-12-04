@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import io
 from pathlib import Path
 import sys
+import urllib.request
 import zipfile
 
 import pytest
@@ -18,7 +20,9 @@ if str(REPO_ROOT) not in sys.path:
 
 import setup_assets  # noqa: E402
 from src.asset_manager import (  # noqa: E402
+    DEFAULT_HTTP_USER_AGENT,
     TIER3_REQUIRED_ZIPS,
+    _download_atomic,
     check_tier3_datasets,
     ensure_bodyparts3d_mesh,
     ensure_nstdb_files,
@@ -117,3 +121,43 @@ def test_setup_assets_status_and_cloud_cmd_builder(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="gs://"):
         setup_assets.build_cloud_sync_commands("pull", "s3://wrong-scheme", ["runs"])
+
+
+def test_download_atomic_uses_identifying_user_agent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify _download_atomic sends identifying User-Agent (not bare Mozilla/5.0) and writes atomically."""
+    payload = b"PK\x03\x04mock_zenodo_zip_payload"
+    expected_md5 = hashlib.md5(payload).hexdigest()
+    captured_headers = {}
+
+    class _MockResp(io.BytesIO):
+        def __init__(self, data: bytes) -> None:
+            super().__init__(data)
+            self.headers = {"Content-Length": str(len(data))}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            self.close()
+            return False
+
+    def _fake_urlopen(req, timeout=120):
+        captured_headers.update(dict(req.header_items()))
+        return _MockResp(payload)
+
+    monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen)
+    dest = tmp_path / "msh.zip"
+    out = _download_atomic(
+        "https://zenodo.org/api/records/11047831/files/msh.zip/content",
+        dest,
+        expected_md5=expected_md5,
+        label="test",
+    )
+    assert out == dest
+    assert dest.read_bytes() == payload
+    assert not dest.with_name("msh.zip.tmp").exists()
+    ua = captured_headers.get("User-agent", "")
+    assert ua == DEFAULT_HTTP_USER_AGENT
+    assert "Mozilla/5.0" not in ua

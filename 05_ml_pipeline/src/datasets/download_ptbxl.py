@@ -29,6 +29,7 @@ PTBXL_ZIP_URL = (
     "https://physionet.org/static/published-projects/ptb-xl/"
     "ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3.zip"
 )
+DEFAULT_HTTP_USER_AGENT = "ecg-sim/1.0 (https://github.com/ChrisLeoLeo/ecg-sim)"
 
 
 def _download_file(url: str, dest: Path) -> None:
@@ -38,7 +39,7 @@ def _download_file(url: str, dest: Path) -> None:
         return
     print(f"Downloading PTB-XL v1.0.3 from {url} -> {dest} ...")
     tmp_path = dest.with_name(dest.name + ".tmp")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_HTTP_USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=120) as resp:
             total = int(resp.headers.get("Content-Length", "0") or 0)

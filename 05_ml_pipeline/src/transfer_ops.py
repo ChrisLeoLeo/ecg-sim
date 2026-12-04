@@ -21,6 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BUNDLE_DIR = REPO_ROOT / "05_ml_pipeline" / "transfer_bundles" / "v1_subpec_z114"
 DEFAULT_NSTDB_DIR = REPO_ROOT / "04_simulation" / "meshes" / "nstdb"
 NSTDB_BASE_URL = "https://physionet.org/files/nstdb/1.0.0"
+DEFAULT_HTTP_USER_AGENT = "ecg-sim/1.0 (https://github.com/ChrisLeoLeo/ecg-sim)"
 NSTDB_NATIVE_FS = 360
 NSTDB_RECORDS = ("bw", "ma", "em")
 
@@ -283,7 +284,7 @@ def ensure_nstdb_files(
         url = f"{NSTDB_BASE_URL}/{fname}"
         tmp_path = dest.with_name(dest.name + ".tmp")
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_HTTP_USER_AGENT})
             with urllib.request.urlopen(req, timeout=60) as resp, tmp_path.open("wb") as out_f:
                 while True:
                     chunk = resp.read(1024 * 1024)
