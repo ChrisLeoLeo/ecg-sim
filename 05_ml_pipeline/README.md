@@ -58,12 +58,7 @@ pytest -s -v 05_ml_pipeline/tests/test_ml_pipeline.py
 
 ### Step B — One-Time GPU VM Setup, `nstdb` Sync & `PTB-XL` Caching (via SSH)
 
-1. Push your latest repository changes locally and clone/pull on the GPU VM (`v1_subpec_z114/` is tracked in Git, so the `6.8M`-tet mesh is **not** needed). Also sync `04_simulation/meshes/nstdb/` from your local machine for Stages 3–4 per-pad noise injection:
-   ```powershell
-   # From Windows PowerShell before SSHing:
-   ssh <gpu_ssh_alias> "mkdir -p ~/ecg-sim/04_simulation/meshes/nstdb"
-   scp -r "c:\Users\Lenovo\Documents\ECG\04_simulation\meshes\nstdb\*" <gpu_ssh_alias>:~/ecg-sim/04_simulation/meshes/nstdb/
-   ```
+1. Push your latest repository changes locally and clone/pull on the GPU VM (`v1_subpec_z114/` is tracked in Git, so the `6.8M`-tet mesh is **not** needed, and `MIT-BIH nstdb` auto-downloads from PhysioNet on first use—or upfront via `python setup_assets.py --sim`).
 2. On the GPU VM, create `.venv_ml` and install CUDA PyTorch + requirements:
    ```bash
    cd ~/ecg-sim
@@ -155,7 +150,7 @@ python 05_ml_pipeline/src/eval_suite.py \
 
 ### Step E — Output Artifacts & Regenerating Stage 0 Bundle
 
-- **Matrix results** live under `05_ml_pipeline/results/runs/<run_name>/` (`summary_report.md`, `summary_report.json`, `auroc_arms_comparison.png`, `stress_noise_and_cross_anatomy.png`, plus per-seed `best_model.pt`, `history.jsonl`, `test_metrics.json`, and `stress_eval_results.json`). Sync results back to Windows via `scp -r <gpu_ssh_alias>:~/ecg-sim/05_ml_pipeline/results/ ...`.
+- **Matrix results** live under `05_ml_pipeline/results/runs/<run_name>/` (`summary_report.md`, `summary_report.json`, `auroc_arms_comparison.png`, `stress_noise_and_cross_anatomy.png`, plus per-seed `best_model.pt`, `history.jsonl`, `test_metrics.json`, and `stress_eval_results.json`). Share runs across machines via your team GCS bucket (`python setup_assets.py --push-cloud --bucket gs://<team-bucket>/ecg-sim --scope runs` on the VM, and `--pull-cloud` locally) or `scp -r <gpu_ssh_alias>:~/ecg-sim/05_ml_pipeline/results/ ...`.
 - **Regenerating Stage 0** is only required if strap pad geometries, referencing trees, or FEM transfer settings change (run locally or on the CPU VM with `04_simulation/meshes/`):
   ```bash
   python 05_ml_pipeline/src/export_transfer_bundle.py --output-dir 05_ml_pipeline/transfer_bundles/v1_subpec_z114

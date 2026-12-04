@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import sys
+import urllib.error
 
 import matplotlib
 matplotlib.use("Agg")
@@ -15,6 +16,7 @@ SIM_ROOT = Path(__file__).resolve().parents[1]
 if str(SIM_ROOT) not in sys.path:
     sys.path.insert(0, str(SIM_ROOT))
 
+from src.asset_manager import ensure_bodyparts3d_mesh
 from src.cardiac_tmp_engine import (
     AXES,
     CardiacTMPEngine,
@@ -36,8 +38,10 @@ LOG_DIR = SIM_ROOT / "logs"
 
 @pytest.fixture(scope="module")
 def sim_bundle():
-    if not TORSO_MSH_PATH.exists():
-        pytest.skip(f"Adult torso mesh not found at {TORSO_MSH_PATH}")
+    try:
+        ensure_bodyparts3d_mesh(TORSO_MSH_PATH)
+    except (FileNotFoundError, OSError, ValueError, urllib.error.URLError) as exc:
+        pytest.skip(f"Adult torso mesh unavailable at {TORSO_MSH_PATH}: {exc}")
     mesh = load_bodyparts3d_torso(TORSO_MSH_PATH)
     part = partition_heart_wall(mesh)
     cache = get_or_compute_12lead_fields(mesh, part, CACHE_12LEAD_PATH)

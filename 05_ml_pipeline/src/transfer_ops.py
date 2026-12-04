@@ -8,8 +8,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
+import urllib.request
 
 import numpy as np
 from scipy.signal import resample_poly
@@ -18,6 +20,7 @@ from scipy.signal import resample_poly
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BUNDLE_DIR = REPO_ROOT / "05_ml_pipeline" / "transfer_bundles" / "v1_subpec_z114"
 DEFAULT_NSTDB_DIR = REPO_ROOT / "04_simulation" / "meshes" / "nstdb"
+NSTDB_BASE_URL = "https://physionet.org/files/nstdb/1.0.0"
 NSTDB_NATIVE_FS = 360
 NSTDB_RECORDS = ("bw", "ma", "em")
 
@@ -251,11 +254,58 @@ def _parse_wfdb_header(hea_text: str) -> Tuple[int, List[int], List[int]]:
     return fs, first_vals, checksums
 
 
+def ensure_nstdb_files(
+    nstdb_dir: Path | str = DEFAULT_NSTDB_DIR,
+    auto_download: bool = True,
+) -> Path:
+    """Ensure MIT-BIH nstdb bw/ma/em (.hea/.dat) exist locally, downloading atomically if missing."""
+    data_dir = Path(nstdb_dir)
+    missing: List[Tuple[str, Path]] = []
+    for rec in NSTDB_RECORDS:
+        for ext in ("hea", "dat"):
+            dest = data_dir / f"{rec}.{ext}"
+            if not (dest.exists() and dest.stat().st_size > 0):
+                missing.append((f"{rec}.{ext}", dest))
+
+    if not missing:
+        return data_dir
+
+    offline = os.environ.get("ECG_OFFLINE", "").strip().lower() in ("1", "true", "yes")
+    if not auto_download or offline:
+        missing_str = ", ".join(name for name, _ in missing)
+        raise FileNotFoundError(
+            f"MIT-BIH nstdb files missing in {data_dir} ({missing_str}). "
+            "Run 'python setup_assets.py --sim' with network access to download them."
+        )
+
+    data_dir.mkdir(parents=True, exist_ok=True)
+    for fname, dest in missing:
+        url = f"{NSTDB_BASE_URL}/{fname}"
+        tmp_path = dest.with_name(dest.name + ".tmp")
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=60) as resp, tmp_path.open("wb") as out_f:
+                while True:
+                    chunk = resp.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    out_f.write(chunk)
+            tmp_path.replace(dest)
+        except Exception:
+            tmp_path.unlink(missing_ok=True)
+            raise
+    return data_dir
+
+
 class NSTDBPadNoiseInjector:
     """Fast MIT-BIH nstdb injector supporting per-pad pre-referencing and per-channel noise."""
 
-    def __init__(self, nstdb_dir: Path | str = DEFAULT_NSTDB_DIR) -> None:
-        self.nstdb_dir = Path(nstdb_dir)
+    def __init__(
+        self,
+        nstdb_dir: Path | str = DEFAULT_NSTDB_DIR,
+        auto_download: bool = True,
+    ) -> None:
+        self.nstdb_dir = ensure_nstdb_files(nstdb_dir, auto_download=auto_download)
         self.tracks_360: Dict[str, np.ndarray] = {}
         self._resampled_cache: Dict[int, Dict[str, np.ndarray]] = {}
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import shutil
 import sys
 
 import numpy as np
@@ -208,3 +209,33 @@ def test_end_to_end_cpu_smoke_pipeline(tmp_path: Path) -> None:
     assert "rowmatched__bratislava_pooled_emp_8" in stress_json["scenarios"]
     assert "transfer_geometry_diagnostics" in stress_json
     assert "external__bratislava_pooled_emp_8" in stress_json["transfer_geometry_diagnostics"]
+
+
+def test_ml_cold_start_nstdb_and_ptbxl_guidance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify cold-start NSTDB auto-download hook and clear PTB-XL bootstrap error."""
+    empty_nstdb = tmp_path / "nstdb_empty"
+    with pytest.raises(FileNotFoundError, match="setup_assets.py"):
+        NSTDBPadNoiseInjector(empty_nstdb, auto_download=False)
+
+    # Verify auto_download=True triggers ensure_nstdb_files and loads cleanly once populated
+    def _fake_ensure(nstdb_dir, auto_download=True):
+        dst = Path(nstdb_dir)
+        dst.mkdir(parents=True, exist_ok=True)
+        for rec in ("bw", "ma", "em"):
+            for ext in ("hea", "dat"):
+                src = DEFAULT_NSTDB_DIR / f"{rec}.{ext}"
+                if not src.exists():
+                    pytest.skip(f"Local NSTDB reference missing at {src}")
+                shutil.copy2(src, dst / f"{rec}.{ext}")
+        return dst
+
+    import src.transfer_ops as transfer_ops_mod
+
+    monkeypatch.setattr(transfer_ops_mod, "ensure_nstdb_files", _fake_ensure)
+    inj = NSTDBPadNoiseInjector(empty_nstdb, auto_download=True)
+    assert set(inj.tracks_360.keys()) == {"bw", "ma", "em"}
+
+    with pytest.raises(FileNotFoundError, match="setup_assets.py --ptbxl"):
+        load_ptbxl_cached_arrays(tmp_path / "missing_ptbxl", fs=100)

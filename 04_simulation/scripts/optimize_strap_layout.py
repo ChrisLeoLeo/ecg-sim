@@ -1491,18 +1491,34 @@ def run_study(args: argparse.Namespace) -> int:
         sternum_excl_cm=args.sternum_excl_cm,
     )
     if args.quick_test:
-        # In quick-test mode, restrict candidate pool to nodes already cached at <= rtol
-        with np.load(cache_skin_path, allow_pickle=False) as d:
-            rt_arr = d["skin_rtols"] if "skin_rtols" in d else np.full(len(d["skin_node_ids"]), 1e-9)
-            cached_ids = {int(nid) for nid, rt in zip(d["skin_node_ids"], rt_arr) if float(rt) <= float(args.rtol) * 1.05}
+        # In quick-test mode, prefer already-cached nodes and fall back cleanly on cold clones
+        cached_ids = set()
+        if cache_skin_path.exists():
+            with np.load(cache_skin_path, allow_pickle=False) as d:
+                rt_arr = d["skin_rtols"] if "skin_rtols" in d else np.full(len(d["skin_node_ids"]), 1e-9)
+                cached_ids = {int(nid) for nid, rt in zip(d["skin_node_ids"], rt_arr) if float(rt) <= float(args.rtol) * 1.05}
         in_pool = [int(n) for n in pool_ids if int(n) in cached_ids]
-        if len(in_pool) < 20:
+        if len(in_pool) < 16 and cached_ids:
             cand_c = sorted(cached_ids)
             pts_c = mesh.points[cand_c]
             keep_c = (pts_c[:, 2] >= 1.08) & (pts_c[:, 2] <= 1.26) & (pts_c[:, 1] <= -0.05) & (np.abs(pts_c[:, 0]) >= 0.02)
             in_pool = [int(n) for n, m in zip(cand_c, keep_c) if m]
+        if len(in_pool) < 16:
+            coarse_ids = select_belt_skin_nodes(
+                mesh,
+                z_center_cm=DEFAULT_STRAP_Z_CM,
+                width_cm=DEFAULT_STRAP_WIDTH_CM,
+                spacing_cm=6.0,
+                y_max_cm=args.y_max_cm,
+                sternum_excl_cm=args.sternum_excl_cm,
+            )
+            in_pool = [int(n) for n in coarse_ids][:24]
+            if len(in_pool) < 16:
+                in_pool = [int(n) for n in pool_ids[:16]]
+            print(f"  [quick-test] Cold cache fallback: using {len(in_pool)} coarse belt skin nodes.")
+        else:
+            print(f"  [quick-test] Restricted candidate pool to {len(in_pool)} already-cached skin nodes.")
         pool_ids = np.array(in_pool, dtype=np.int32)
-        print(f"  [quick-test] Restricted candidate pool to {len(pool_ids)} already-cached skin nodes.")
 
     pool_pts = mesh.points[pool_ids].copy()
     N = len(pool_ids)

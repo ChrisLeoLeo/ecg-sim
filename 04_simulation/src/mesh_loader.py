@@ -6,11 +6,13 @@ from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 import time
-from typing import Dict, Optional
+from typing import Callable, Dict, Optional
 
 import meshio
 import numpy as np
 from scipy.spatial import Delaunay
+
+from .asset_manager import ensure_bodyparts3d_mesh
 
 
 # Low-frequency (10-100 Hz) tissue conductivities in S/m (Gabriel et al., 1996 / 2009)
@@ -247,6 +249,8 @@ def load_bodyparts3d_torso(
     cache_path: Optional[str | Path] = None,
     conductivity_map: Optional[Dict[str, float]] = None,
     force_reload: bool = False,
+    auto_download: bool = True,
+    progress_callback: Optional[Callable[[str, int, int], None]] = None,
 ) -> TorsoMesh:
     """Load the BodyParts3D tetrahedral torso mesh (.msh) with optional fast binary .npz cache."""
     msh_path = Path(msh_path)
@@ -258,6 +262,8 @@ def load_bodyparts3d_torso(
     cmap = DEFAULT_CONDUCTIVITIES if conductivity_map is None else conductivity_map
 
     if cache_path.exists() and not force_reload:
+        if progress_callback is not None:
+            progress_callback(f"Loading cached torso mesh ({cache_path.name})...", 0, 0)
         data = np.load(cache_path, allow_pickle=False)
         tag_ids = data["tag_ids"]
         tag_labels = data["tag_labels"]
@@ -277,6 +283,17 @@ def load_bodyparts3d_torso(
             name=msh_path.name,
         )
 
+    if not msh_path.exists() and msh_path.name == "Torso with organs.msh":
+        ensure_bodyparts3d_mesh(
+            msh_path,
+            auto_download=auto_download,
+            progress_callback=progress_callback,
+        )
+
+    if progress_callback is not None:
+        progress_callback(
+            "Parsing BodyParts3D Gmsh mesh & building .cached_fem.npz (~25 s once)...", 0, 0
+        )
     t0 = time.perf_counter()
     mesh = meshio.read(msh_path)
 
@@ -338,20 +355,27 @@ def load_bodyparts3d_torso(
 
     skin_faces, skin_node_indices = extract_outer_skin_faces(points, tets)
 
-    # Save binary cache for sub-second future loading
+    # Save binary cache atomically for sub-second future loading
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
     tag_ids_arr = np.array(list(tag_names.keys()), dtype=np.int32)
     tag_labels_arr = np.array([tag_names[int(k)] for k in tag_ids_arr])
-    np.savez(
-        cache_path,
-        points=points,
-        tets=tets,
-        cell_tags=cell_tags,
-        tag_ids=tag_ids_arr,
-        tag_labels=tag_labels_arr,
-        heart_tet_mask=heart_tet_mask,
-        skin_faces=skin_faces,
-        skin_node_indices=skin_node_indices,
-    )
+    tmp_cache = cache_path.with_name(cache_path.stem + ".tmp.npz")
+    try:
+        np.savez(
+            tmp_cache,
+            points=points,
+            tets=tets,
+            cell_tags=cell_tags,
+            tag_ids=tag_ids_arr,
+            tag_labels=tag_labels_arr,
+            heart_tet_mask=heart_tet_mask,
+            skin_faces=skin_faces,
+            skin_node_indices=skin_node_indices,
+        )
+        tmp_cache.replace(cache_path)
+    except Exception:
+        tmp_cache.unlink(missing_ok=True)
+        raise
     _ = time.perf_counter() - t0
 
     return TorsoMesh(

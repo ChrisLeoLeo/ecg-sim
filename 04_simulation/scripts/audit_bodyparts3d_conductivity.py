@@ -40,6 +40,8 @@ SIM_ROOT = Path(__file__).resolve().parents[1]
 if str(SIM_ROOT) not in sys.path:
     sys.path.insert(0, str(SIM_ROOT))
 
+from src.asset_manager import ensure_bodyparts3d_mesh
+from src.cardiac_tmp_engine import get_or_compute_12lead_fields, partition_heart_wall
 from src.fem_leadfield import LeadFieldSolver, compute_tet_gradients_and_volumes
 from src.mesh_loader import (
     DEFAULT_CONDUCTIVITIES,
@@ -719,6 +721,11 @@ def run_component_d(
     """Component D: Full 6.8M-tet integrity, cache parity, reciprocity, and 4-regime ablation."""
     print("\n=== Component D: Production Mesh Integrity, Reciprocity & Conductivity Ablation ===")
 
+    if not v12_cache_path.exists():
+        print(f"  Building missing virtual 12-lead cache at {v12_cache_path}...")
+        parts_tmp = partition_heart_wall(torso)
+        get_or_compute_12lead_fields(torso, parts_tmp, v12_cache_path)
+
     with np.load(v12_cache_path, allow_pickle=False) as d12:
         names12 = [str(x) for x in d12["electrode_names"]]
         node_ids12 = {nm: int(nid) for nm, nid in zip(names12, d12["electrode_node_ids"])}
@@ -1000,6 +1007,7 @@ def _write_markdown_report(results: Dict[str, Any], out_md: Path) -> None:
 def main() -> None:
     t_total = time.perf_counter()
     msh_path = SIM_ROOT / "meshes" / "bodyparts3d_torso" / "msh" / "Torso with organs.msh"
+    ensure_bodyparts3d_mesh(msh_path)
     cache_path = SIM_ROOT / "meshes" / "bodyparts3d_torso" / "msh" / "Torso with organs.cached_fem.npz"
     v12_cache_path = SIM_ROOT / "meshes" / "bodyparts3d_torso" / "virtual_12lead_cache.npz"
 

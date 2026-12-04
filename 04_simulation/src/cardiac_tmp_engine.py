@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 from scipy.sparse import csr_matrix
@@ -356,6 +356,7 @@ def get_or_compute_12lead_fields(
     cache_path: str | Path,
     solver: Optional[LeadFieldSolver] = None,
     force_recompute: bool = False,
+    progress_callback: Optional[Callable[[str, int, int], None]] = None,
 ) -> Virtual12LeadCache:
     """Load cached 9-electrode heart Lead-Field potentials or solve and cache them once."""
     cache_path = Path(cache_path)
@@ -370,23 +371,47 @@ def get_or_compute_12lead_fields(
         )
 
     if solver is None:
+        if progress_callback is not None:
+            progress_callback(
+                "Assembling FEM solver & PyAMG preconditioner for 12-lead cache (~25 s once)...",
+                0,
+                9,
+            )
         solver = LeadFieldSolver(mesh)
 
     names, node_ids, coords = snap_electrodes_to_skin(mesh, STANDARD_9_ELECTRODE_TARGETS)
     psi_heart = np.empty((len(names), len(partitions.heart_node_ids)), dtype=np.float64)
     for i, nid in enumerate(node_ids):
+        if progress_callback is not None:
+            progress_callback(
+                f"First-start cache: solving clinical lead {names[i]} ({i + 1}/{len(names)})...",
+                i,
+                len(names),
+            )
         psi_full, _ = solver.solve_electrode(int(nid))
         psi_heart[i] = psi_full[partitions.heart_node_ids]
+    if progress_callback is not None:
+        progress_callback(
+            f"Saved virtual 12-lead cache ({len(names)}/{len(names)} leads).",
+            len(names),
+            len(names),
+        )
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(
-        cache_path,
-        electrode_names=np.array(names),
-        electrode_node_ids=node_ids,
-        electrode_coords=coords,
-        heart_node_ids=partitions.heart_node_ids,
-        psi_electrodes_heart=psi_heart,
-    )
+    tmp_path = cache_path.with_name(cache_path.stem + ".tmp.npz")
+    try:
+        np.savez(
+            tmp_path,
+            electrode_names=np.array(names),
+            electrode_node_ids=node_ids,
+            electrode_coords=coords,
+            heart_node_ids=partitions.heart_node_ids,
+            psi_electrodes_heart=psi_heart,
+        )
+        tmp_path.replace(cache_path)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
     return Virtual12LeadCache(
         electrode_names=names,
         electrode_node_ids=node_ids,

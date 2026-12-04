@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sys
 import time
+import urllib.error
 
 import matplotlib
 matplotlib.use("Agg")
@@ -17,6 +18,7 @@ SIM_ROOT = Path(__file__).resolve().parents[1]
 if str(SIM_ROOT) not in sys.path:
     sys.path.insert(0, str(SIM_ROOT))
 
+from src.asset_manager import ensure_bodyparts3d_mesh
 from src.cardiac_tmp_engine import (
     CardiacTMPEngine,
     HEART_REGION_NAMES,
@@ -226,8 +228,10 @@ def _plot_step3_comparison(
 
 def test_step3_clinical_transfer_bridge_and_exports() -> None:
     """End-to-end Tier 3 bridge test: Layout A vs B, ischemia_severity, slip variants, separate exports."""
-    if not MSH_PATH.exists():
-        pytest.skip(f"Torso mesh not present at {MSH_PATH}")
+    try:
+        ensure_bodyparts3d_mesh(MSH_PATH)
+    except (FileNotFoundError, OSError, ValueError, urllib.error.URLError) as exc:
+        pytest.skip(f"Torso mesh unavailable at {MSH_PATH}: {exc}")
 
     t_start = time.perf_counter()
     mesh = load_bodyparts3d_torso(MSH_PATH)

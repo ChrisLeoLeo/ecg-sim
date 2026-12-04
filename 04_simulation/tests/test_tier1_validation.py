@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 import time
+import urllib.error
 
 import numpy as np
 import pytest
@@ -14,6 +15,7 @@ SRC_DIR = SIM_ROOT / "src"
 if str(SIM_ROOT) not in sys.path:
     sys.path.insert(0, str(SIM_ROOT))
 
+from src.asset_manager import ensure_bodyparts3d_mesh
 from src.fem_leadfield import LeadFieldSolver, compute_tet_gradients_and_volumes
 from src.mesh_loader import generate_sphere_mesh, load_bodyparts3d_torso
 
@@ -95,8 +97,10 @@ def _pick_chest_ring_nodes(mesh, n_electrodes: int = 10) -> list[int]:
 
 @pytest.fixture(scope="module")
 def torso_bundle():
-    if not TORSO_MSH_PATH.exists():
-        pytest.skip(f"Adult male torso mesh not found at {TORSO_MSH_PATH}")
+    try:
+        ensure_bodyparts3d_mesh(TORSO_MSH_PATH)
+    except (FileNotFoundError, OSError, ValueError, urllib.error.URLError) as exc:
+        pytest.skip(f"Adult male torso mesh unavailable at {TORSO_MSH_PATH}: {exc}")
     t_load0 = time.perf_counter()
     mesh = load_bodyparts3d_torso(TORSO_MSH_PATH)
     load_time_s = time.perf_counter() - t_load0

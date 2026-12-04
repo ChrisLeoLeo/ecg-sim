@@ -4,15 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Dict, Optional, Tuple
-import urllib.request
 
 import numpy as np
 from scipy.signal import resample_poly
 
+from .asset_manager import NSTDB_BASE_URL, NSTDB_DEFAULT_RECORDS, ensure_nstdb_files as _ensure_nstdb_files
 
-NSTDB_BASE_URL = "https://physionet.org/files/nstdb/1.0.0"
+
 NSTDB_NATIVE_FS = 360
-NSTDB_DEFAULT_RECORDS: Tuple[str, ...] = ("bw", "ma", "em")
 
 
 def decode_format_212(dat_bytes: bytes, n_channels: int = 2) -> np.ndarray:
@@ -46,18 +45,7 @@ def parse_wfdb_header_first_samples(hea_text: str) -> Tuple[int, list[int], list
 
 def ensure_nstdb_files(data_dir: str | Path) -> Path:
     """Download bw, ma, em (.hea and .dat) from PhysioNet nstdb v1.0.0 if not cached locally."""
-    data_dir = Path(data_dir)
-    data_dir.mkdir(parents=True, exist_ok=True)
-    for rec in NSTDB_DEFAULT_RECORDS:
-        for ext in ("hea", "dat"):
-            dest = data_dir / f"{rec}.{ext}"
-            if dest.exists() and dest.stat().st_size > 0:
-                continue
-            url = f"{NSTDB_BASE_URL}/{rec}.{ext}"
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                dest.write_bytes(resp.read())
-    return data_dir
+    return _ensure_nstdb_files(data_dir)
 
 
 class NSTDBNoiseGenerator:

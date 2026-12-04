@@ -60,20 +60,60 @@ Wearable ECG design sits at the intersection of three competing constraints:
 | [04_simulation/01_simulation_physics_and_architecture_plan.md](04_simulation/01_simulation_physics_and_architecture_plan.md) | *(Archived Early Design Note)* Pre-build EQS field spreading ($\mu, \varepsilon, \sigma$), Cole–Cole skin impedance, and initial planning notes. |
 | [04_simulation/02_opencarp_and_human_mesh_evaluation.md](04_simulation/02_opencarp_and_human_mesh_evaluation.md) | *(Archived Early Design Note)* Pre-build local WSL2/openCARP capability audit and KIT vs. BodyParts3D mesh comparison. |
 | [05_ml_pipeline/README.md](05_ml_pipeline/README.md) | **Phase 2 ML Validation Pipeline:** PyTorch `PTB-XL` training/stress-eval suite (`XResNet1d-18`, `Inception1d`, `v1_subpec_z114` transfer bundle, and CPU smoke tests). |
-| [Launch_ECG_Studio.bat](Launch_ECG_Studio.bat) | **One-Click Windows Launcher:** Starts the interactive 3D PyVista/PyQt5 ECG Chest-Strap Studio without a console window (`pythonw.exe`). |
+| [setup_assets.py](setup_assets.py) | **Asset Bootstrap & Team Cloud Sync CLI:** Checks asset readiness (`--status`), downloads public `BodyParts3D`/`nstdb` assets (`--sim`), pre-warms FEM caches (`--warm-caches`), fetches `PTB-XL` (`--ptbxl`), and syncs authorized team GCS archives (`--pull-cloud` / `--push-cloud`). |
+| [Launch_ECG_Studio.bat](Launch_ECG_Studio.bat) | **One-Click Windows Launcher:** Starts the interactive 3D PyVista/PyQt5 ECG Chest-Strap Studio without a console window (`pythonw.exe`, auto-detecting `.conda_env`, `.venv`, active Conda, or `PATH`). |
 | [requirements.txt](requirements.txt) | **Python Dependencies:** Core scientific, sparse FEM, 3D PyVista/PyQt5 GUI, and test requirements. |
 
 ---
 
-## Quick Start
+## Quick Start (Fresh `git clone`)
 
-```bash
-pip install -r requirements.txt
-cd 04_simulation
-python -m src.desktop_app
-```
+### 1. Create Environment & Install Dependencies
+- **Simulation & 3D Desktop Studio (`04_simulation/`):**
+  ```bash
+  python -m venv .venv
+  # Activate .venv (or use .conda_env), then:
+  pip install -r requirements.txt
+  ```
+- **ML Pipeline (`05_ml_pipeline/`):** keep a separate environment with [05_ml_pipeline/requirements-ml.txt](05_ml_pipeline/requirements-ml.txt) (see [05_ml_pipeline/README.md](05_ml_pipeline/README.md)).
 
-On Windows with the local environment set up, double-click [Launch_ECG_Studio.bat](Launch_ECG_Studio.bat).
+### 2. Assets & First-Start Behavior
+- **Automatic on first start (`BodyParts3D` + `MIT-BIH nstdb` + FEM caches):** Launching the desktop studio or simulation tests on a fresh clone automatically downloads `BodyParts3D` (`87.8 MB` from Zenodo `10.5281/zenodo.11047831`, MD5-verified) and `MIT-BIH nstdb` (`5.85 MB` from PhysioNet), then builds `Torso with organs.cached_fem.npz` and `virtual_12lead_cache.npz` (`~3–4 min` once; `~5 s` startups thereafter). Set `ECG_OFFLINE=1` to disable network fetches.
+- **Recommended one-command bootstrap & cache warmer:**
+  ```bash
+  python setup_assets.py --status        # Inspect local meshes, caches, datasets, and ML runs
+  python setup_assets.py --sim           # Download BodyParts3D + nstdb upfront
+  python setup_assets.py --warm-caches   # Pre-build FEM, 12-lead, and default 5-pad caches
+  ```
+- **Launch the 3D Studio:**
+  ```bash
+  cd 04_simulation
+  python -m src.desktop_app
+  ```
+  On Windows, you can double-click [Launch_ECG_Studio.bat](Launch_ECG_Studio.bat).
+
+### 3. Run Verification Tests
+- **Simulation tests (`04_simulation/`):**
+  ```bash
+  pytest 04_simulation/tests
+  # On headless Linux without a display server:
+  # xvfb-run -a pytest 04_simulation/tests
+  ```
+- **ML pipeline CPU smoke tests (`05_ml_pipeline/` — uses git-tracked `v1_subpec_z114` bundle, auto-fetches `nstdb`):**
+  ```bash
+  pytest 05_ml_pipeline/tests/test_ml_pipeline.py
+  ```
+- **Full `PTB-XL` ML training (`1.8 GB` download, CLI-triggered):**
+  ```bash
+  python setup_assets.py --ptbxl --ptbxl-fs 100
+  ```
+
+### 4. Optional Team Cloud Sync (GCS) for ML Runs & EDGAR Tier-3 Datasets
+- Full ML run directories (`05_ml_pipeline/results/runs/`, including `.pt` checkpoints) and registration-gated EDGAR Tier-3 datasets (`04_simulation/meshes/tier3_datasets/`, needed only for [validate_tier3_external_bspm.py](04_simulation/scripts/validate_tier3_external_bspm.py) and full layout re-optimization) are excluded from Git. Authorized collaborators with `gcloud` access can sync them from a shared GCS prefix (`gs://<team-bucket>/ecg-sim` or `$ECG_ASSET_BUCKET`):
+  ```bash
+  python setup_assets.py --pull-cloud --bucket gs://<team-bucket>/ecg-sim --scope all
+  python setup_assets.py --push-cloud --bucket gs://<team-bucket>/ecg-sim --scope runs
+  ```
 
 ---
 

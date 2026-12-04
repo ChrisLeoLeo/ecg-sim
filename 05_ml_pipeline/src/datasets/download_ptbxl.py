@@ -37,18 +37,24 @@ def _download_file(url: str, dest: Path) -> None:
         print(f"Found existing archive: {dest}")
         return
     print(f"Downloading PTB-XL v1.0.3 from {url} -> {dest} ...")
+    tmp_path = dest.with_name(dest.name + ".tmp")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        total = int(resp.headers.get("Content-Length", "0") or 0)
-        with dest.open("wb") as f, tqdm(
-            total=total, unit="B", unit_scale=True, desc=dest.name
-        ) as pbar:
-            while True:
-                chunk = resp.read(1024 * 1024)
-                if not chunk:
-                    break
-                f.write(chunk)
-                pbar.update(len(chunk))
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            total = int(resp.headers.get("Content-Length", "0") or 0)
+            with tmp_path.open("wb") as f, tqdm(
+                total=total, unit="B", unit_scale=True, desc=dest.name
+            ) as pbar:
+                while True:
+                    chunk = resp.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    pbar.update(len(chunk))
+        tmp_path.replace(dest)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
 def ensure_ptbxl_extracted(data_dir: Path, include_500hz: bool = False) -> Path:

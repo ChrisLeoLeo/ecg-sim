@@ -191,11 +191,24 @@ def load_ptbxl_cached_arrays(
     use_12_leads: bool = False,
 ) -> Dict[str, Any]:
     """Load pre-cached PTB-XL arrays, aggregate task labels, and verify patient-disjoint folds."""
+    data_dir = Path(data_dir)
     cache_dir = data_dir / "cache"
     arr_name = f"X_12_{fs}hz.npy" if use_12_leads else f"X_8_{fs}hz.npy"
-    X_all = np.load(cache_dir / arr_name, mmap_mode="r")
-    meta_df = pd.read_parquet(cache_dir / f"meta_{fs}hz.parquet")
-    scp_df = pd.read_csv(data_dir / "scp_statements.csv", index_col=0)
+    arr_path = cache_dir / arr_name
+    meta_path = cache_dir / f"meta_{fs}hz.parquet"
+    scp_path = data_dir / "scp_statements.csv"
+    missing = [p for p in (arr_path, meta_path, scp_path) if not p.exists()]
+    if missing:
+        missing_str = ", ".join(str(p) for p in missing)
+        raise FileNotFoundError(
+            f"Pre-cached PTB-XL files missing ({missing_str}). "
+            f"Run 'python setup_assets.py --ptbxl --ptbxl-fs {fs}' "
+            f"(or 'python 05_ml_pipeline/src/datasets/download_ptbxl.py --data-dir {data_dir} --fs {fs}')."
+        )
+
+    X_all = np.load(arr_path, mmap_mode="r")
+    meta_df = pd.read_parquet(meta_path)
+    scp_df = pd.read_csv(scp_path, index_col=0)
 
     keep_mask, class_names, Y = aggregate_ptbxl_labels(meta_df, scp_df, task=task)
     X_kept = np.asarray(X_all[keep_mask], dtype=np.float32)

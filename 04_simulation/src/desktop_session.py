@@ -306,21 +306,45 @@ def _r2_and_pinv_predict(
 class SimulationSession:
     """Stateful Step 4 controller bridging BodyParts3D FEM, HeartLeadOperator, TMP engine, and exports."""
 
-    def __init__(self, sim_root: Union[str, Path] = SIM_ROOT) -> None:
+    def __init__(
+        self,
+        sim_root: Union[str, Path] = SIM_ROOT,
+        progress_cb: Optional[Callable[[str, int, int], None]] = None,
+    ) -> None:
         self.sim_root = Path(sim_root)
         self.msh_path = self.sim_root / "meshes" / "bodyparts3d_torso" / "msh" / "Torso with organs.msh"
         self.cache_12_path = self.sim_root / "meshes" / "bodyparts3d_torso" / "virtual_12lead_cache.npz"
         self.cache_skin_path = self.sim_root / "meshes" / "bodyparts3d_torso" / "skin_electrode_cache.npz"
         self.nstdb_dir = self.sim_root / "meshes" / "nstdb"
 
-        self.mesh: TorsoMesh = load_bodyparts3d_torso(self.msh_path)
+        self.mesh: TorsoMesh = load_bodyparts3d_torso(
+            self.msh_path, progress_callback=progress_cb
+        )
+        if progress_cb is not None:
+            progress_cb("Partitioning 10 anatomical HeartWall regions...", 0, 0)
         self.partitions: HeartPartitions = partition_heart_wall(self.mesh)
+        if progress_cb is not None:
+            progress_cb("Assembling sparse HeartLeadOperator & Eikonal wave engine...", 0, 0)
         self.operator = HeartLeadOperator(self.mesh, self.partitions)
         self.engine = CardiacTMPEngine(self.mesh, self.partitions)
+        if progress_cb is not None:
+            progress_cb("Checking MIT-BIH nstdb noise tracks...", 0, 0)
         self.noise_gen = NSTDBNoiseGenerator(self.nstdb_dir)
 
+        self._lock = threading.Lock()
+        self._solver: Optional[LeadFieldSolver] = None
+        if not self.cache_12_path.exists():
+            if progress_cb is not None:
+                progress_cb(
+                    "First-start cache: assembling PyAMG FEM preconditioner (~25 s once)...", 0, 9
+                )
+            self._solver = LeadFieldSolver(self.mesh)
         self.cache_12 = get_or_compute_12lead_fields(
-            self.mesh, self.partitions, self.cache_12_path
+            self.mesh,
+            self.partitions,
+            self.cache_12_path,
+            solver=self._solver,
+            progress_callback=progress_cb,
         )
         M_12 = build_standard_12lead_channel_matrix(self.cache_12.electrode_names)
         psi_12_heart = M_12 @ self.cache_12.psi_electrodes_heart
@@ -331,11 +355,11 @@ class SimulationSession:
         self.L_8_reg = self.L_12_reg[list(IDX_8_IN_12), :, :]
 
         # Build PyVista surface actors once for instant rendering
+        if progress_cb is not None:
+            progress_cb("Building 3D torso & heart surface geometry...", 0, 0)
         self.skin_poly: pv.PolyData = build_torso_skin_polydata(self.mesh)
         self.heart_poly: pv.PolyData = build_heart_surface_polydata(self.mesh, self.partitions)
 
-        self._lock = threading.Lock()
-        self._solver: Optional[LeadFieldSolver] = None
         self._rtol_cache: Dict[int, float] = read_cached_skin_rtols(
             self.cache_skin_path, self.partitions
         )

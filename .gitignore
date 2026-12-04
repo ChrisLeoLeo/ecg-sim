@@ -1,5 +1,6 @@
-# Dedicated local Conda environment & ML venv
+# Dedicated local Conda environment & venvs
 .conda_env/
+.venv/
 05_ml_pipeline/.venv_ml/
 05_ml_pipeline/data/
 05_ml_pipeline/checkpoints/

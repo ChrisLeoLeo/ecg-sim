@@ -1,5 +1,10 @@
 """3D P1-FEM Lead-Field simulation package for wearable chest-strap ECG analysis."""
 
+from .asset_manager import (
+    check_tier3_datasets,
+    ensure_bodyparts3d_mesh,
+    ensure_nstdb_files,
+)
 from .mesh_loader import (
     DEFAULT_CONDUCTIVITIES,
     TorsoMesh,
@@ -68,6 +73,9 @@ from .desktop_session import (
 )
 
 __all__ = [
+    "check_tier3_datasets",
+    "ensure_bodyparts3d_mesh",
+    "ensure_nstdb_files",
     "DEFAULT_CONDUCTIVITIES",
     "TorsoMesh",
     "generate_sphere_mesh",

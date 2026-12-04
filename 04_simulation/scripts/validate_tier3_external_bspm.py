@@ -34,6 +34,7 @@ SIM_ROOT = Path(__file__).resolve().parents[1]
 if str(SIM_ROOT) not in sys.path:
     sys.path.insert(0, str(SIM_ROOT))
 
+from src.asset_manager import check_tier3_datasets, format_missing_tier3_message
 from src.cardiac_tmp_engine import (
     CardiacTMPEngine,
     STANDARD_9_ELECTRODE_TARGETS,
@@ -1454,6 +1455,11 @@ def _write_markdown(summary: Dict[str, Any], out_md: Path) -> None:
 
 def main() -> None:
     t0 = time.perf_counter()
+    ok_tier3, missing_tier3 = check_tier3_datasets(SIM_ROOT)
+    if not ok_tier3:
+        print(format_missing_tier3_message(missing_tier3, SIM_ROOT), file=sys.stderr)
+        raise SystemExit(1)
+
     ds_root = SIM_ROOT / "meshes" / "tier3_datasets"
     brat_dir = ds_root / "bratislava_2026_challenge"
     kit_dir = ds_root / "kit"

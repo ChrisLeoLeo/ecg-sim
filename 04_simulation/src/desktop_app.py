@@ -658,7 +658,8 @@ class ECGStrapDesktopApp(QMainWindow):
     def _start_session_load_worker(self) -> None:
         self._set_controls_enabled(False)
         self._set_busy_status("Loading BodyParts3D torso mesh & assembling HeartLeadOperator...", 0, 0)
-        worker = _FunctionWorker(lambda _w: SimulationSession())
+        worker = _FunctionWorker(lambda w: SimulationSession(progress_cb=w.emit_progress))
+        worker.progress_msg.connect(self._set_busy_status)
         worker.finished_ok.connect(self._on_session_ready)
         worker.failed.connect(self._on_worker_error)
         self._workers.append(worker)
@@ -1616,7 +1617,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Interactive 3D Chest-Strap ECG Simulator")
     parser.add_argument(
         "--preset",
-        choices=("subpectoral", "layout_b", "layout_a", "empty"),
+        choices=tuple(PRESET_KEY_MAP.keys()),
         default="subpectoral",
         help="Initial electrode strap preset",
     )

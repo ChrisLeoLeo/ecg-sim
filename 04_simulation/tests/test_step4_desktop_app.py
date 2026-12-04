@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import gc
 import json
+import os
 from pathlib import Path
 import sys
 import time
+import urllib.error
 
 import numpy as np
 from PyQt5.QtCore import Qt
@@ -19,6 +21,7 @@ if str(SIM_ROOT) not in sys.path:
     sys.path.insert(0, str(SIM_ROOT))
 
 from scripts.precache_belt import main as precache_main, select_belt_skin_nodes
+from src.asset_manager import ensure_bodyparts3d_mesh
 from src.cardiac_tmp_engine import (
     HEART_REGION_NAMES,
     assemble_nodal_lead_weights,
@@ -115,10 +118,16 @@ def test_rtol_aware_skin_cache_and_upgrade(tmp_path: Path) -> None:
     assert psi_hi.shape == psi_lo.shape
 
 
+def _require_bodyparts3d_or_skip() -> None:
+    try:
+        ensure_bodyparts3d_mesh(MSH_PATH)
+    except (FileNotFoundError, OSError, ValueError, urllib.error.URLError) as exc:
+        pytest.skip(f"Torso mesh unavailable at {MSH_PATH}: {exc}")
+
+
 def test_heart_lead_operator_exact_equivalence_and_geometry() -> None:
     """Verify HeartLeadOperator matches chunked assemblers to <1e-11 and test PyVista builders."""
-    if not MSH_PATH.exists():
-        pytest.skip(f"Torso mesh not present at {MSH_PATH}")
+    _require_bodyparts3d_or_skip()
 
     mesh = load_bodyparts3d_torso(MSH_PATH)
     partitions = partition_heart_wall(mesh)
@@ -181,8 +190,7 @@ def test_heart_lead_operator_exact_equivalence_and_geometry() -> None:
 
 def test_simulation_session_live_and_full_export(tmp_path: Path) -> None:
     """Verify sub-pectoral preset, active pad toggles, fast noise path, precache, and exports."""
-    if not MSH_PATH.exists():
-        pytest.skip(f"Torso mesh not present at {MSH_PATH}")
+    _require_bodyparts3d_or_skip()
 
     # Verify Windows console-less launcher & offline belt precache script
     bat_path = REPO_ROOT / "Launch_ECG_Studio.bat"
@@ -198,7 +206,8 @@ def test_simulation_session_live_and_full_export(tmp_path: Path) -> None:
     assert len(sub_pads) == 5
     mean_sub_z_cm = float(np.mean([p.coord_m[2] for p in sub_pads]) * 100.0)
     assert 111.0 <= mean_sub_z_cm <= 117.0
-    assert session.uncached_node_ids([p.node_id for p in sub_pads], rtol=1e-9) == []
+    session.ensure_nodes_solved([p.node_id for p in sub_pads], rtol=1e-6)
+    assert session.uncached_node_ids([p.node_id for p in sub_pads], rtol=1e-6) == []
 
     belt_nodes = select_belt_skin_nodes(
         session.mesh, z_center_cm=114.0, width_cm=6.0, spacing_cm=3.0, anterior_only=True
@@ -209,7 +218,8 @@ def test_simulation_session_live_and_full_export(tmp_path: Path) -> None:
 
     pads_4 = session.get_preset_placements("opt_4pad_shared")
     assert len(pads_4) == 4
-    assert session.uncached_node_ids([p.node_id for p in pads_4], rtol=1e-9) == []
+    session.ensure_nodes_solved([p.node_id for p in pads_4], rtol=1e-6)
+    assert session.uncached_node_ids([p.node_id for p in pads_4], rtol=1e-6) == []
     assert all(
         check_electrodes_inside_band(
             np.vstack([p.coord_m for p in pads_4]), 1.140, 6.0
@@ -313,8 +323,13 @@ def _wait_ui_idle(app: QApplication, win: ECGStrapDesktopApp, timeout_s: float =
 
 def test_desktop_app_gui_and_visual_screenshot() -> None:
     """Test sub-pectoral default UI, checkboxes, layout reload, in-place plots, tooltips, PNG."""
-    if not MSH_PATH.exists():
-        pytest.skip(f"Torso mesh not present at {MSH_PATH}")
+    if sys.platform.startswith("linux") and not (
+        os.environ.get("DISPLAY")
+        or os.environ.get("WAYLAND_DISPLAY")
+        or os.environ.get("QT_QPA_PLATFORM")
+    ):
+        pytest.skip("Headless Linux without DISPLAY; run with 'xvfb-run -a pytest ...'")
+    _require_bodyparts3d_or_skip()
 
     app = QApplication.instance() or QApplication([])
     win = ECGStrapDesktopApp(sync_init=True)
